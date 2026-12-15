@@ -42,7 +42,7 @@
         var(--bg);
       color: var(--text);
       min-height: 100vh;
-      padding-bottom: 92px;
+      padding-bottom: 96px;
       line-height: 1.45;
     }
 
@@ -230,6 +230,7 @@
       align-items: center;
       justify-content: center;
       gap: 6px;
+      text-decoration: none;
       transition: transform 0.12s ease, opacity 0.15s ease;
     }
 
@@ -532,6 +533,102 @@
       background: rgba(16, 185, 129, 0.08);
     }
 
+    /* Floating Help Chat Button & Drawer */
+    .help-fab {
+      position: fixed;
+      right: 14px;
+      bottom: 74px;
+      z-index: 45;
+      background: linear-gradient(135deg, #2563eb, #1d4ed8);
+      color: #fff;
+      border: 1px solid rgba(147, 197, 253, 0.4);
+      border-radius: 999px;
+      padding: 9px 14px;
+      font-size: 12px;
+      font-weight: 800;
+      cursor: pointer;
+      box-shadow: 0 10px 24px rgba(37, 99, 235, 0.4);
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .chat-panel {
+      position: fixed;
+      right: 14px;
+      bottom: 124px;
+      width: min(360px, calc(100vw - 28px));
+      z-index: 55;
+      background: var(--surface);
+      border: 1px solid var(--border-strong);
+      border-radius: 20px;
+      box-shadow: var(--shadow);
+      overflow: hidden;
+    }
+
+    .chat-header {
+      background: linear-gradient(135deg, #1e3a8a, #0f172a);
+      padding: 12px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .chat-messages {
+      max-height: 220px;
+      overflow-y: auto;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .msg-bubble {
+      padding: 9px 12px;
+      border-radius: 14px;
+      font-size: 12px;
+      max-width: 86%;
+    }
+
+    .msg-bot {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      color: #e2e8f0;
+      align-self: flex-start;
+    }
+
+    .msg-user {
+      background: var(--emerald-dark);
+      color: #fff;
+      align-self: flex-end;
+    }
+
+    .quick-q-row {
+      display: flex;
+      gap: 5px;
+      padding: 0 12px 8px;
+      overflow-x: auto;
+    }
+
+    .quick-q {
+      background: var(--surface-2);
+      border: 1px solid var(--border-strong);
+      color: #cbd5e1;
+      border-radius: 999px;
+      padding: 5px 10px;
+      font-size: 10px;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .chat-footer {
+      padding: 10px 12px 12px;
+      border-top: 1px solid var(--border);
+      background: rgba(7, 11, 20, 0.7);
+    }
+
     /* Modals & Toast */
     .modal-bg {
       position: fixed;
@@ -825,6 +922,42 @@
     </section>
   </main>
 
+  <!-- Floating Help Chat Widget + Telegram Bot (@P2P42_BOT) -->
+  <button type="button" class="help-fab" data-act="toggleHelpChat">💬 Help Chat</button>
+
+  <div id="helpChatBox" class="chat-panel hidden">
+    <div class="chat-header">
+      <div>
+        <div style="font-size:13px; font-weight:800; color:#fff;">PayP2P Help Desk</div>
+        <div style="font-size:10px; color:#93c5fd;">Bot: @P2P42_BOT</div>
+      </div>
+      <button type="button" class="btn btn-ghost btn-sm" data-act="toggleHelpChat" style="padding:4px 8px;">✕</button>
+    </div>
+
+    <div id="chatMsgList" class="chat-messages">
+      <div class="msg-bubble msg-bot">
+        Namaste! Kisi bhi sawal ke liye neeche quick option dabayein ya message likh kar <strong>@P2P42_BOT</strong> par bhejein.
+      </div>
+    </div>
+
+    <div class="quick-q-row">
+      <button type="button" class="quick-q" data-act="quickHelp" data-q="deposit">First Deposit ₹500</button>
+      <button type="button" class="quick-q" data-act="quickHelp" data-q="sell">Sell Min ₹100</button>
+      <button type="button" class="quick-q" data-act="quickHelp" data-q="drip">5m Auto Return</button>
+      <button type="button" class="quick-q" data-act="quickHelp" data-q="watch">50 Tasks Watch</button>
+    </div>
+
+    <div class="chat-footer">
+      <div style="display:flex; gap:6px; margin-bottom:8px;">
+        <input id="helpMsgInput" class="input" type="text" placeholder="Type your help message..." style="padding:9px 11px; font-size:12px;" />
+        <button type="button" class="btn btn-primary btn-sm" data-act="sendHelpMsg">Send</button>
+      </div>
+      <a href="https://t.me/P2P42_BOT" target="_blank" rel="noopener noreferrer" class="btn btn-blue btn-sm" style="width:100%;">
+        ✈️ Open Telegram Bot (@P2P42_BOT)
+      </a>
+    </div>
+  </div>
+
   <!-- Bottom Navigation -->
   <nav id="bottomBar" class="bottom-nav hidden">
     <div class="bottom-nav-inner">
@@ -965,10 +1098,11 @@
 
   <script>
     (function () {
-      const STORAGE_KEY = "payp2p_india_modern_v8";
+      const STORAGE_KEY = "payp2p_india_helpchat_v9";
       const IDB_NAME = "PayP2PModernDB";
       const IDB_STORE = "store";
       const ADMIN_KEY = "84709";
+      const TELEGRAM_BOT_URL = "https://t.me/P2P42_BOT";
       const FIRST_DEPOSIT_MIN = 500;
       const MIN_SELL_AMT = 100;
       const WATCH_GOAL = 50;
@@ -1113,7 +1247,7 @@
           if (s) ls = JSON.parse(s);
         } catch (e) {}
         try {
-          if (window.name && window.name.startsWith("PAYP2P_V8:")) {
+          if (window.name && window.name.startsWith("PAYP2P_V9:")) {
             wn = JSON.parse(window.name.slice(11));
           }
         } catch (e) {}
@@ -1139,7 +1273,7 @@
         state.updatedAt = Date.now();
         const json = JSON.stringify(state);
         try { localStorage.setItem(STORAGE_KEY, json); } catch (e) {}
-        try { window.name = "PAYP2P_V8:" + json; } catch (e) {}
+        try { window.name = "PAYP2P_V9:" + json; } catch (e) {}
         openStoreDB().then(idb => {
           const tx = idb.transaction(IDB_STORE, "readwrite");
           tx.objectStore(IDB_STORE).put(JSON.parse(json), STORAGE_KEY);
@@ -1262,6 +1396,16 @@
             body: JSON.stringify({ chat_id: chatId, text, parse_mode: "HTML" })
           });
         } catch (e) {}
+      }
+
+      function appendChatMsg(text, who = "bot") {
+        const list = document.getElementById("chatMsgList");
+        if (!list) return;
+        const div = document.createElement("div");
+        div.className = `msg-bubble ${who === "user" ? "msg-user" : "msg-bot"}`;
+        div.textContent = text;
+        list.appendChild(div);
+        list.scrollTop = list.scrollHeight;
       }
 
       function cycleRates() {
@@ -1636,7 +1780,33 @@
           if (!el) return;
           const act = el.getAttribute("data-act");
 
-          if (act === "openAdmin") {
+          if (act === "toggleHelpChat") {
+            document.getElementById("helpChatBox").classList.toggle("hidden");
+          } else if (act === "quickHelp") {
+            const q = el.getAttribute("data-q");
+            if (q === "deposit") {
+              appendChatMsg("First deposit min ₹500 kya hai?", "user");
+              appendChatMsg("Haan, naye user ka pehla deposit kam se kam ₹500 hona chahiye. UTR daalne par Admin approval ke baad 5-min auto drip shuru hota hai.", "bot");
+            } else if (q === "sell") {
+              appendChatMsg("Sell ka kya rule hai?", "user");
+              appendChatMsg("Sell minimum ₹100 se shuru hota hai aur aapke wallet mein utna ya usse zyada balance hona zaroori hai.", "bot");
+            } else if (q === "drip") {
+              appendChatMsg("5-min auto return kaise milta hai?", "user");
+              appendChatMsg("Buy order approve hote hi return installments har 5 minute mein automatic wallet balance mein judte hain.", "bot");
+            } else if (q === "watch") {
+              appendChatMsg("50 tasks pe Smart Watch kaise milegi?", "user");
+              appendChatMsg("50 tasks poore hote hi Home screen par Claim Free Watch button active ho jata hai.", "bot");
+            }
+          } else if (act === "sendHelpMsg") {
+            const inp = document.getElementById("helpMsgInput");
+            const msg = inp.value.trim();
+            if (!msg) return;
+            const u = activeUser();
+            appendChatMsg(msg, "user");
+            inp.value = "";
+            notifyTelegram(`💬 <b>HELP CHAT MESSAGE</b>\n👤 User: ${u ? `${u.name} (${u.phone})` : "Guest"}\n📝 Message: ${msg}\n🤖 Bot: ${TELEGRAM_BOT_URL}`);
+            appendChatMsg(`Aapka message bhej diya gaya hai! Live support ke liye neeche @P2P42_BOT par click karein: ${TELEGRAM_BOT_URL}`, "bot");
+          } else if (act === "openAdmin") {
             document.getElementById("adminModal").classList.remove("hidden");
             if (!document.getElementById("adminPanelBody").classList.contains("hidden")) {
               renderAdminUI();
@@ -1684,7 +1854,7 @@
             state.settings.tgBotToken = document.getElementById("cfgTgToken").value.trim();
             state.settings.tgChatId = document.getElementById("cfgTgChat").value.trim();
             persistState();
-            notifyTelegram("✅ <b>PayP2P Bot Connected!</b>");
+            notifyTelegram(`✅ <b>PayP2P Bot Connected!</b>\n🤖 ${TELEGRAM_BOT_URL}`);
             toast("Test alert sent to Telegram");
           } else if (act === "exportJson") {
             const blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" });
