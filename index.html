@@ -1,0 +1,1603 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PayMint P2P — Instant UPI Rewards & Trading</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    body {
+      font-family: 'Inter', sans-serif;
+      background-color: #0b1120;
+      color: #f8fafc;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .tabular-nums { font-variant-numeric: tabular-nums; }
+    .glass-card {
+      background: rgba(30, 41, 59, 0.72);
+      backdrop-filter: blur(12px);
+      border: 1px solid rgba(148, 163, 184, 0.14);
+    }
+    .gradient-brand {
+      background: linear-gradient(135deg, #2563eb 0%, #4f46e5 50%, #7c3aed 100%);
+    }
+    .gradient-emerald {
+      background: linear-gradient(135deg, #059669 0%, #10b981 100%);
+    }
+    /* Custom scrollbar */
+    ::-webkit-scrollbar { width: 5px; height: 5px; }
+    ::-webkit-scrollbar-track { background: #0f172a; }
+    ::-webkit-scrollbar-thumb { background: #334155; border-radius: 9999px; }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col items-center justify-start pb-24">
+
+  <!-- Toast Notification Banner -->
+  <div id="toast-container" class="fixed top-4 left-1/2 -translate-x-1/2 z-50 w-[92%] max-w-md pointer-events-none flex flex-col gap-2"></div>
+
+  <!-- Main Mobile-First App Container -->
+  <div class="w-full max-w-md min-h-screen bg-[#0f172a] border-x border-slate-800/80 shadow-2xl flex flex-col relative">
+
+    <!-- Top Header -->
+    <header class="sticky top-0 z-30 bg-[#0f172a]/90 backdrop-blur-md border-b border-slate-800 px-4 py-3 flex items-center justify-between">
+      <div class="flex items-center gap-2.5">
+        <div class="w-9 h-9 rounded-xl gradient-brand flex items-center justify-center shadow-lg shadow-indigo-500/20">
+          <i data-lucide="zap" class="w-5 h-5 text-white"></i>
+        </div>
+        <div>
+          <h1 class="font-bold text-base tracking-tight text-white leading-none">PayMint <span class="text-indigo-400">P2P</span></h1>
+          <p class="text-[11px] text-slate-400 mt-0.5 flex items-center gap-1">
+            <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span> Live UPI Gateway
+          </p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-1.5">
+        <!-- Telegram Bot Logs Trigger -->
+        <button onclick="openTelegramModal()" title="Telegram Bot Alerts" class="p-2 rounded-xl bg-slate-800/90 hover:bg-slate-700 text-sky-400 border border-slate-700/70 transition relative">
+          <i data-lucide="send" class="w-4 h-4"></i>
+          <span id="tg-badge" class="hidden absolute -top-1 -right-1 w-4 h-4 rounded-full bg-sky-500 text-[10px] font-bold text-white flex items-center justify-center">0</span>
+        </button>
+        <!-- Admin Panel Trigger -->
+        <button onclick="openAdminAuth()" class="px-2.5 py-2 rounded-xl bg-amber-500/15 hover:bg-amber-500/25 text-amber-400 border border-amber-500/30 text-xs font-semibold flex items-center gap-1 transition">
+          <i data-lucide="shield-check" class="w-3.5 h-3.5"></i> Admin
+        </button>
+        <!-- Logout Button (Visible when logged in) -->
+        <button id="logout-btn" onclick="logoutUser()" class="hidden p-2 rounded-xl bg-rose-500/15 hover:bg-rose-500/25 text-rose-400 border border-rose-500/30 transition" title="Logout">
+          <i data-lucide="log-out" class="w-4 h-4"></i>
+        </button>
+      </div>
+    </header>
+
+    <!-- ==================== AUTH SCREEN (REGISTER / LOGIN) ==================== -->
+    <main id="auth-screen" class="flex-1 p-5 flex flex-col justify-center">
+      <div class="glass-card rounded-2xl p-6 shadow-xl">
+        <div class="text-center mb-6">
+          <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-500/15 border border-emerald-500/30 text-emerald-400 text-xs font-semibold mb-3">
+            <i data-lucide="gift" class="w-3.5 h-3.5"></i> Register & Get ₹50 Free Bonus!
+          </div>
+          <h2 id="auth-title" class="text-2xl font-extrabold text-white">Create Account</h2>
+          <p id="auth-subtitle" class="text-xs text-slate-400 mt-1">Instant ₹50 wallet credit + 5.52% P2P returns</p>
+        </div>
+
+        <!-- Auth Mode Tabs -->
+        <div class="grid grid-cols-2 gap-1.5 p-1 bg-slate-900/90 rounded-xl mb-5 border border-slate-800">
+          <button type="button" id="tab-register" onclick="switchAuthMode('register')" class="py-2 text-xs font-bold rounded-lg bg-indigo-600 text-white transition">Register (+₹50)</button>
+          <button type="button" id="tab-login" onclick="switchAuthMode('login')" class="py-2 text-xs font-bold rounded-lg text-slate-400 hover:text-white transition">Login</button>
+        </div>
+
+        <form id="auth-form" onsubmit="handleAuthSubmit(event)" class="space-y-3.5">
+          <div id="field-name">
+            <label class="block text-xs font-medium text-slate-300 mb-1">Full Name</label>
+            <input type="text" id="auth-name" placeholder="e.g. Rahul Sharma" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-sm text-white focus:outline-none focus:border-indigo-500" />
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-slate-300 mb-1">Mobile Number or Email</label>
+            <input type="text" id="auth-phone" required placeholder="e.g. 9876543210" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-sm text-white focus:outline-none focus:border-indigo-500" />
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-slate-300 mb-1">Password</label>
+            <input type="password" id="auth-pass" required placeholder="••••••••" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-sm text-white focus:outline-none focus:border-indigo-500" />
+          </div>
+          <div id="field-upi">
+            <label class="block text-xs font-medium text-slate-300 mb-1">UPI ID (Optional — can add later)</label>
+            <input type="text" id="auth-upi" placeholder="e.g. rahul@ybl or 9876543210@paytm" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-sm text-white focus:outline-none focus:border-indigo-500" />
+          </div>
+
+          <button type="submit" id="auth-submit-btn" class="w-full py-3 rounded-xl gradient-brand hover:opacity-95 text-white font-bold text-sm shadow-lg shadow-indigo-600/25 transition flex items-center justify-center gap-2 mt-2">
+            <span>Register & Claim ₹50 Free</span>
+            <i data-lucide="arrow-right" class="w-4 h-4"></i>
+          </button>
+        </form>
+      </div>
+    </main>
+
+    <!-- ==================== MAIN APP DASHBOARD ==================== -->
+    <main id="app-screen" class="hidden flex-1 p-4 space-y-4">
+
+      <!-- TAB 1: HOME -->
+      <section id="view-home" class="space-y-4">
+        <!-- Wallet Balance Hero Card -->
+        <div class="gradient-brand rounded-2xl p-5 shadow-xl shadow-indigo-900/30 relative overflow-hidden">
+          <div class="flex items-center justify-between">
+            <div>
+              <p class="text-xs font-medium text-indigo-100/80">Total Wallet Balance</p>
+              <h2 class="text-3xl font-extrabold text-white tabular-nums mt-1">₹<span id="wallet-balance">0.00</span></h2>
+            </div>
+            <div class="w-11 h-11 rounded-2xl bg-white/15 backdrop-blur-sm flex items-center justify-center">
+              <i data-lucide="wallet" class="w-6 h-6 text-white"></i>
+            </div>
+          </div>
+
+          <div class="mt-4 pt-3 border-t border-white/15 flex items-center justify-between text-xs">
+            <div class="text-indigo-100">
+              User: <span id="display-user-name" class="font-bold text-white">User</span>
+            </div>
+            <div class="px-2.5 py-0.5 rounded-full bg-emerald-400/20 text-emerald-200 font-semibold">
+              +5.52% • Auto 5m Drip
+            </div>
+          </div>
+
+          <!-- Quick Action Buttons -->
+          <div class="grid grid-cols-2 gap-2.5 mt-4">
+            <button onclick="switchTab('buy')" class="py-2.5 px-3 rounded-xl bg-white text-indigo-950 font-bold text-xs flex items-center justify-center gap-1.5 shadow hover:bg-indigo-50 transition">
+              <i data-lucide="plus-circle" class="w-4 h-4 text-indigo-600"></i> Buy P2P (+5.52%)
+            </button>
+            <button onclick="switchTab('withdraw')" class="py-2.5 px-3 rounded-xl bg-slate-950/40 hover:bg-slate-950/60 text-white border border-white/20 font-bold text-xs flex items-center justify-center gap-1.5 transition">
+              <i data-lucide="arrow-up-right" class="w-4 h-4 text-emerald-300"></i> Withdraw (Min ₹200)
+            </button>
+          </div>
+        </div>
+
+        <!-- LIVE AUTO 5-MINUTE ACTIVE PLANS & COUNTDOWN CARD -->
+        <div class="glass-card rounded-2xl p-4 border-indigo-500/30">
+          <div class="flex items-center justify-between mb-3">
+            <div class="flex items-center gap-2">
+              <div class="w-8 h-8 rounded-lg bg-indigo-500/20 text-indigo-400 flex items-center justify-center">
+                <i data-lucide="timer" class="w-4 h-4"></i>
+              </div>
+              <div>
+                <h3 class="text-sm font-bold text-white">Auto 5-Min Return Plans</h3>
+                <p class="text-[11px] text-slate-400">Har 5 min me automatic wallet credit</p>
+              </div>
+            </div>
+            <span id="active-plans-badge" class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-indigo-500/20 text-indigo-300">0 Active</span>
+          </div>
+          <div id="active-plans-list" class="space-y-2.5">
+            <!-- Populated by JS with live MM:SS countdown timers -->
+          </div>
+        </div>
+
+        <!-- Saved UPI ID Management Card -->
+        <div class="glass-card rounded-2xl p-4">
+          <div class="flex items-center justify-between mb-2.5">
+            <div class="flex items-center gap-2">
+              <div class="w-8 h-8 rounded-lg bg-emerald-500/15 text-emerald-400 flex items-center justify-center">
+                <i data-lucide="landmark" class="w-4 h-4"></i>
+              </div>
+              <div>
+                <h3 class="text-sm font-bold text-white">Your Payout UPI ID</h3>
+                <p class="text-[11px] text-slate-400">Used for Sell credits & Withdrawals</p>
+              </div>
+            </div>
+            <span id="upi-status-pill" class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-500/15 text-amber-400">Not Saved</span>
+          </div>
+
+          <div class="flex gap-2 mt-2">
+            <input type="text" id="user-upi-input" placeholder="Enter UPI ID (e.g. name@ybl)" class="flex-1 px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-xs text-white focus:outline-none focus:border-emerald-500" />
+            <button onclick="saveUserUpi()" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs transition shrink-0">
+              Save UPI
+            </button>
+          </div>
+        </div>
+
+        <!-- Rate Calculator Preview Banner -->
+        <div class="glass-card rounded-2xl p-4">
+          <div class="flex items-center justify-between mb-3">
+            <h3 class="text-sm font-bold text-white flex items-center gap-1.5">
+              <i data-lucide="trending-up" class="w-4 h-4 text-indigo-400"></i> Live Auto-Credit Formula
+            </h3>
+            <span class="text-[11px] font-semibold text-emerald-400">₹100 = ₹5.52 Profit</span>
+          </div>
+          <div class="grid grid-cols-3 gap-2 text-center">
+            <div class="p-2.5 rounded-xl bg-slate-900/90 border border-slate-800">
+              <p class="text-[11px] text-slate-400">Buy ₹200</p>
+              <p class="text-xs font-extrabold text-emerald-400 mt-0.5">₹21.10 / 5m</p>
+            </div>
+            <div class="p-2.5 rounded-xl bg-slate-900/90 border border-slate-800">
+              <p class="text-[11px] text-slate-400">Buy ₹500</p>
+              <p class="text-xs font-extrabold text-emerald-400 mt-0.5">₹52.76 / 5m</p>
+            </div>
+            <div class="p-2.5 rounded-xl bg-slate-900/90 border border-slate-800">
+              <p class="text-[11px] text-slate-400">Buy ₹1200</p>
+              <p class="text-xs font-extrabold text-emerald-400 mt-0.5">₹126.62 / 5m</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Recent Activity Mini Feed -->
+        <div class="glass-card rounded-2xl p-4">
+          <div class="flex items-center justify-between mb-3">
+            <h3 class="text-sm font-bold text-white">Recent Transactions</h3>
+            <button onclick="switchTab('history')" class="text-xs text-indigo-400 font-semibold hover:underline">View All</button>
+          </div>
+          <div id="home-recent-list" class="space-y-2.5">
+            <!-- Populated by JS -->
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 2: BUY PACKAGES -->
+      <section id="view-buy" class="hidden space-y-4">
+        <div class="flex items-center justify-between">
+          <div>
+            <h2 class="text-lg font-extrabold text-white">Buy P2P Packages</h2>
+            <p class="text-xs text-slate-400">Approval ke baad har 5 min me auto credit</p>
+          </div>
+          <span class="px-2.5 py-1 rounded-lg bg-indigo-500/15 border border-indigo-500/30 text-indigo-300 text-xs font-bold">
+            +₹5.52 / ₹100
+          </span>
+        </div>
+
+        <!-- Packages Grid (200, 300, 450, 500, 1000, 1200 + 100) -->
+        <div id="buy-packages-grid" class="grid grid-cols-2 gap-3">
+          <!-- Dynamically rendered -->
+        </div>
+      </section>
+
+      <!-- TAB 3: SELL (+₹105) -->
+      <section id="view-sell" class="hidden space-y-4">
+        <!-- Balance & UPI Summary -->
+        <div class="glass-card rounded-2xl p-4 flex items-center justify-between">
+          <div>
+            <p class="text-xs text-slate-400">Available Wallet Balance</p>
+            <p class="text-2xl font-extrabold text-white tabular-nums">₹<span id="sell-wallet-balance">0.00</span></p>
+          </div>
+          <div class="text-right">
+            <p class="text-[11px] text-slate-400">Saved UPI ID</p>
+            <p id="sell-upi-display" class="text-xs font-bold text-emerald-400">Not Set</p>
+          </div>
+        </div>
+
+        <!-- Instant Sell Option (+₹105 Credit) -->
+        <div class="glass-card rounded-2xl p-4 border-emerald-500/30">
+          <div class="flex items-start justify-between gap-3">
+            <div>
+              <span class="px-2 py-0.5 rounded-md bg-emerald-500/20 text-emerald-300 text-[10px] font-bold uppercase tracking-wider">P2P Instant Sell</span>
+              <h3 class="text-base font-extrabold text-white mt-1.5">Sell P2P Order & Get ₹105</h3>
+              <p class="text-xs text-slate-400 mt-1">Submit a Sell order to receive <strong class="text-emerald-400">₹105.00</strong> directly in your wallet once approved by Admin.</p>
+            </div>
+            <div class="w-11 h-11 rounded-xl bg-emerald-500/15 text-emerald-400 flex items-center justify-center shrink-0 font-extrabold text-sm">
+              +₹105
+            </div>
+          </div>
+          <button onclick="createSellOrder()" class="w-full mt-4 py-3 rounded-xl gradient-emerald hover:opacity-95 text-white font-bold text-xs shadow-lg shadow-emerald-900/30 transition flex items-center justify-center gap-2">
+            <i data-lucide="repeat" class="w-4 h-4"></i> Sell Now (Receive ₹105 Credit)
+          </button>
+        </div>
+
+        <div class="glass-card rounded-2xl p-4 flex items-center justify-between">
+          <div>
+            <p class="text-xs font-bold text-white">Balance ₹200+ ho gaya?</p>
+            <p class="text-[11px] text-slate-400">Seedha apne UPI ID me withdraw karein</p>
+          </div>
+          <button onclick="switchTab('withdraw')" class="px-3.5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-bold text-xs transition">
+            Withdraw →
+          </button>
+        </div>
+      </section>
+
+      <!-- TAB 4: WITHDRAW (MIN ₹200) -->
+      <section id="view-withdraw" class="hidden space-y-4">
+        <div class="glass-card rounded-2xl p-4 flex items-center justify-between">
+          <div>
+            <p class="text-xs text-slate-400">Withdrawable Wallet Balance</p>
+            <p class="text-2xl font-extrabold text-white tabular-nums">₹<span id="withdraw-wallet-balance">0.00</span></p>
+          </div>
+          <div class="text-right">
+            <p class="text-[11px] text-slate-400">Payout UPI ID</p>
+            <p id="withdraw-upi-display" class="text-xs font-bold text-emerald-400">Not Set</p>
+          </div>
+        </div>
+
+        <div class="glass-card rounded-2xl p-4">
+          <div class="flex items-center justify-between mb-3">
+            <h3 class="text-base font-bold text-white flex items-center gap-2">
+              <i data-lucide="arrow-up-right" class="w-4 h-4 text-indigo-400"></i> Withdraw to UPI
+            </h3>
+            <span class="px-2 py-0.5 rounded-full bg-rose-500/15 text-rose-300 text-[11px] font-bold">Min ₹200</span>
+          </div>
+
+          <form onsubmit="handleWithdraw(event)" class="space-y-3">
+            <div>
+              <label class="block text-xs text-slate-300 mb-1">Withdrawal Amount (₹)</label>
+              <input type="number" id="withdraw-amount" min="200" step="1" required placeholder="Minimum ₹200" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-sm text-white focus:outline-none focus:border-indigo-500" />
+            </div>
+            <div class="flex gap-2">
+              <button type="button" onclick="setWithdrawQuick(200)" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-semibold text-slate-300">₹200</button>
+              <button type="button" onclick="setWithdrawQuick(500)" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-semibold text-slate-300">₹500</button>
+              <button type="button" onclick="setWithdrawAll()" class="px-3 py-1.5 rounded-lg bg-indigo-500/20 hover:bg-indigo-500/30 text-xs font-bold text-indigo-300">Max Balance</button>
+            </div>
+            <p class="text-[11px] text-slate-400">Signup ₹50 + Auto 5-min Buy credits + Sell ₹105 milkar ₹200 hote hi withdraw karein.</p>
+            <button type="submit" class="w-full py-3 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-bold text-xs transition flex items-center justify-center gap-2">
+              <i data-lucide="send" class="w-4 h-4"></i> Request Withdrawal (Min ₹200)
+            </button>
+          </form>
+        </div>
+      </section>
+
+      <!-- TAB 5: HISTORY -->
+      <section id="view-history" class="hidden space-y-3">
+        <div class="flex items-center justify-between">
+          <h2 class="text-lg font-extrabold text-white">Transaction History</h2>
+          <select id="history-filter" onchange="renderHistory()" class="px-2.5 py-1.5 rounded-xl bg-slate-800 border border-slate-700 text-xs text-white focus:outline-none">
+            <option value="ALL">All Types</option>
+            <option value="AUTO_ROI">Auto 5m Credits</option>
+            <option value="BUY">Buy Orders</option>
+            <option value="SELL">Sell (+₹105)</option>
+            <option value="WITHDRAW">Withdrawals</option>
+            <option value="BONUS">Signup Bonus</option>
+          </select>
+        </div>
+
+        <div id="full-history-list" class="space-y-2.5">
+          <!-- Populated by JS -->
+        </div>
+      </section>
+
+    </main>
+
+    <!-- Bottom Navigation Bar (Visible when logged in) -->
+    <nav id="bottom-nav" class="hidden fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-md bg-[#0f172a]/95 backdrop-blur-md border-t border-slate-800 px-1.5 py-2 z-30">
+      <div class="grid grid-cols-5 gap-1">
+        <button onclick="switchTab('home')" id="nav-home" class="nav-btn flex flex-col items-center justify-center py-1.5 rounded-xl text-indigo-400 bg-indigo-500/10">
+          <i data-lucide="home" class="w-4 h-4"></i>
+          <span class="text-[10px] font-semibold mt-0.5">Home</span>
+        </button>
+        <button onclick="switchTab('buy')" id="nav-buy" class="nav-btn flex flex-col items-center justify-center py-1.5 rounded-xl text-slate-400 hover:text-white">
+          <i data-lucide="shopping-bag" class="w-4 h-4"></i>
+          <span class="text-[10px] font-semibold mt-0.5">Buy</span>
+        </button>
+        <button onclick="switchTab('sell')" id="nav-sell" class="nav-btn flex flex-col items-center justify-center py-1.5 rounded-xl text-slate-400 hover:text-white">
+          <i data-lucide="badge-indian-rupee" class="w-4 h-4"></i>
+          <span class="text-[10px] font-semibold mt-0.5">Sell</span>
+        </button>
+        <button onclick="switchTab('withdraw')" id="nav-withdraw" class="nav-btn flex flex-col items-center justify-center py-1.5 rounded-xl text-slate-400 hover:text-white">
+          <i data-lucide="arrow-up-right" class="w-4 h-4"></i>
+          <span class="text-[10px] font-semibold mt-0.5">Withdraw</span>
+        </button>
+        <button onclick="switchTab('history')" id="nav-history" class="nav-btn flex flex-col items-center justify-center py-1.5 rounded-xl text-slate-400 hover:text-white">
+          <i data-lucide="history" class="w-4 h-4"></i>
+          <span class="text-[10px] font-semibold mt-0.5">History</span>
+        </button>
+      </div>
+    </nav>
+  </div>
+
+  <!-- ==================== PAYMENT MODAL (QR + PHONEPE / PAYTM + UTR) ==================== -->
+  <div id="payment-modal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="w-full max-w-sm bg-slate-900 border border-slate-700 rounded-2xl p-5 shadow-2xl max-h-[92vh] overflow-y-auto">
+      <div class="flex items-center justify-between pb-3 border-b border-slate-800">
+        <div>
+          <h3 class="text-base font-extrabold text-white">Complete UPI Payment</h3>
+          <p class="text-xs text-slate-400">Scan QR or pay via PhonePe / Paytm</p>
+        </div>
+        <button onclick="closePaymentModal()" class="p-1.5 rounded-lg bg-slate-800 text-slate-400 hover:text-white">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+
+      <!-- Amount & Return Summary -->
+      <div class="mt-3 p-3 rounded-xl bg-indigo-500/10 border border-indigo-500/30 flex items-center justify-between">
+        <div>
+          <p class="text-[11px] text-indigo-300">Payable Amount</p>
+          <p class="text-xl font-extrabold text-white tabular-nums">₹<span id="modal-pay-amount">200</span></p>
+        </div>
+        <div class="text-right">
+          <p class="text-[11px] text-emerald-300">You Receive (+5.52%)</p>
+          <p class="text-base font-extrabold text-emerald-400 tabular-nums">₹<span id="modal-return-amount">211.04</span></p>
+        </div>
+      </div>
+
+      <!-- Admin QR Code Display -->
+      <div class="mt-4 flex flex-col items-center bg-white p-3.5 rounded-2xl">
+        <img id="modal-qr-img" src="" alt="Admin Payment QR" class="w-44 h-44 object-contain rounded-lg" onerror="this.src='https://api.qrserver.com/v1/create-qr-code/?size=220x220&data=upi://pay?pa=merchant@upi&pn=PayMintP2P'" />
+        <div class="mt-2 flex items-center gap-2 bg-slate-100 px-3 py-1.5 rounded-lg w-full justify-between">
+          <span id="modal-admin-upi" class="text-xs font-bold text-slate-800 truncate">merchant@upi</span>
+          <button type="button" onclick="copyAdminUpi()" class="text-xs font-bold text-indigo-600 hover:text-indigo-800 shrink-0">Copy</button>
+        </div>
+      </div>
+
+      <!-- PhonePe / Paytm / GPay Quick Buttons -->
+      <div class="mt-3">
+        <p class="text-[11px] text-slate-400 text-center mb-2">Tap to open UPI App directly</p>
+        <div class="grid grid-cols-3 gap-2">
+          <a id="link-phonepe" href="#" class="py-2 px-2 rounded-xl bg-[#5f259f] hover:opacity-90 text-white text-xs font-bold flex items-center justify-center gap-1 shadow">
+            <span>PhonePe</span>
+          </a>
+          <a id="link-paytm" href="#" class="py-2 px-2 rounded-xl bg-[#00baf2] hover:opacity-90 text-slate-950 text-xs font-extrabold flex items-center justify-center gap-1 shadow">
+            <span>Paytm</span>
+          </a>
+          <a id="link-gpay" href="#" class="py-2 px-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600 text-white text-xs font-bold flex items-center justify-center gap-1 shadow">
+            <span>GPay / UPI</span>
+          </a>
+        </div>
+      </div>
+
+      <!-- UTR Submission Form -->
+      <form onsubmit="submitBuyPayment(event)" class="mt-4 space-y-3 pt-3 border-t border-slate-800">
+        <div>
+          <label class="block text-xs font-semibold text-slate-300 mb-1">Enter 12-Digit UTR / Ref No.</label>
+          <input type="text" id="payment-utr" required minlength="6" maxlength="20" placeholder="e.g. 432198765432" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-sm text-white focus:outline-none focus:border-emerald-500" />
+        </div>
+        <button type="submit" class="w-full py-3 rounded-xl gradient-emerald hover:opacity-95 text-white font-bold text-xs shadow-lg transition">
+          I Have Paid — Submit for Admin Approval
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==================== ADMIN LOGIN MODAL (KEY: 84709) ==================== -->
+  <div id="admin-auth-modal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="w-full max-w-xs bg-slate-900 border border-slate-700 rounded-2xl p-5 shadow-2xl">
+      <div class="flex items-center justify-between mb-3">
+        <h3 class="text-base font-extrabold text-white flex items-center gap-2">
+          <i data-lucide="lock" class="w-4 h-4 text-amber-400"></i> Admin Verification
+        </h3>
+        <button onclick="closeAdminAuth()" class="text-slate-400 hover:text-white"><i data-lucide="x" class="w-4 h-4"></i></button>
+      </div>
+      <p class="text-xs text-slate-400 mb-3">Enter secret Admin Key to manage approvals, users, QR code & Telegram bot.</p>
+      <form onsubmit="verifyAdminKey(event)" class="space-y-3">
+        <input type="password" id="admin-key-input" required placeholder="Enter Admin Key" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-sm text-white text-center tracking-widest font-bold focus:outline-none focus:border-amber-500" />
+        <button type="submit" class="w-full py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-extrabold text-xs transition">
+          Unlock Admin Panel
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==================== FULL ADMIN PANEL MODAL ==================== -->
+  <div id="admin-panel-modal" class="hidden fixed inset-0 z-50 bg-[#0b1120] overflow-y-auto">
+    <div class="max-w-3xl mx-auto p-4 pb-20 space-y-4">
+      <!-- Admin Header -->
+      <div class="flex items-center justify-between bg-slate-900 border border-slate-800 p-4 rounded-2xl sticky top-2 z-20">
+        <div class="flex items-center gap-2.5">
+          <div class="w-9 h-9 rounded-xl bg-amber-500/20 text-amber-400 flex items-center justify-center">
+            <i data-lucide="shield" class="w-5 h-5"></i>
+          </div>
+          <div>
+            <h2 class="text-base font-extrabold text-white">Admin Control Panel</h2>
+            <p class="text-[11px] text-emerald-400">Authenticated (Key: 84709)</p>
+          </div>
+        </div>
+        <button onclick="closeAdminPanel()" class="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-bold text-white flex items-center gap-1">
+          <i data-lucide="x" class="w-4 h-4"></i> Close
+        </button>
+      </div>
+
+      <!-- Admin KPI Stats -->
+      <div class="grid grid-cols-3 gap-2.5">
+        <div class="glass-card p-3.5 rounded-2xl">
+          <p class="text-[11px] text-slate-400">Total Users</p>
+          <p id="admin-stat-users" class="text-xl font-extrabold text-white mt-0.5">0</p>
+        </div>
+        <div class="glass-card p-3.5 rounded-2xl">
+          <p class="text-[11px] text-slate-400">Pending Orders</p>
+          <p id="admin-stat-pending" class="text-xl font-extrabold text-amber-400 mt-0.5">0</p>
+        </div>
+        <div class="glass-card p-3.5 rounded-2xl">
+          <p class="text-[11px] text-slate-400">Approved Vol</p>
+          <p class="text-xl font-extrabold text-emerald-400 mt-0.5">₹<span id="admin-stat-volume">0</span></p>
+        </div>
+      </div>
+
+      <!-- Admin Sub-Tabs -->
+      <div class="grid grid-cols-3 gap-2 bg-slate-900 p-1.5 rounded-xl border border-slate-800">
+        <button onclick="switchAdminTab('orders')" id="atab-orders" class="py-2 rounded-lg text-xs font-bold bg-indigo-600 text-white">Orders & Approvals</button>
+        <button onclick="switchAdminTab('users')" id="atab-users" class="py-2 rounded-lg text-xs font-bold text-slate-400 hover:text-white">All Users & UPI</button>
+        <button onclick="switchAdminTab('settings')" id="atab-settings" class="py-2 rounded-lg text-xs font-bold text-slate-400 hover:text-white">QR & Telegram Bot</button>
+      </div>
+
+      <!-- ADMIN TAB 1: ORDERS APPROVAL -->
+          <!-- ADMIN TAB 3: QR CODE & TELEGRAM BOT SETTINGS -->
+      <div id="admin-view-settings" class="hidden space-y-4">
+        <form onsubmit="saveAdminSettings(event)" class="glass-card p-4 rounded-2xl space-y-4">
+          <h3 class="text-sm font-extrabold text-white border-b border-slate-800 pb-2">Auto 5-Minute Drip Cycle Configuration</h3>
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <label class="block text-xs text-slate-300 mb-1">Cycle Interval (Minutes)</label>
+              <input type="number" id="set-cycle-minutes" min="1" max="1440" required value="5" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-xs text-white" />
+            </div>
+            <div>
+              <label class="block text-xs text-slate-300 mb-1">Total Installments (Cycles)</label>
+              <input type="number" id="set-cycle-count" min="1" max="100" required value="10" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-xs text-white" />
+            </div>
+          </div>
+          <p class="text-[11px] text-slate-400">Default: Total return (Buy + 5.52%) splits into <strong>10 installments</strong>, crediting automatically every <strong>5 minutes</strong>.</p>
+
+          <h3 class="text-sm font-extrabold text-white border-b border-slate-800 pb-2 pt-2">Payment QR & UPI Configuration</h3>
+          <div>
+            <label class="block text-xs text-slate-300 mb-1">Admin Receiver UPI ID</label>
+            <input type="text" id="set-admin-upi" required placeholder="e.g. merchant@ybl" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-xs text-white" />
+          </div>
+          <div>
+            <label class="block text-xs text-slate-300 mb-1">Custom QR Image URL (Leave blank for auto-generated UPI QR)</label>
+            <input type="url" id="set-admin-qr" placeholder="https://example.com/my-qr.png" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-xs text-white" />
+          </div>
+
+          <h3 class="text-sm font-extrabold text-white border-b border-slate-800 pb-2 pt-2">Telegram Bot Live Notification Setup</h3>
+          <p class="text-[11px] text-slate-400">Every Registration, Buy Order, Sell Order & Withdrawal automatically pushes a message to your Telegram Bot.</p>
+          <div>
+            <label class="block text-xs text-slate-300 mb-1">Telegram Bot Token (from @BotFather)</label>
+            <input type="text" id="set-tg-token" placeholder="123456789:ABCdefGHIjklMNOpqrsTUVwxyz" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-xs text-white" />
+          </div>
+          <div>
+            <label class="block text-xs text-slate-300 mb-1">Your Telegram Chat ID (from @userinfobot)</label>
+            <input type="text" id="set-tg-chatid" placeholder="e.g. 987654321" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-xs text-white" />
+          </div>
+
+          <div class="flex gap-2">
+            <button type="submit" class="flex-1 py-3 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs transition">
+              Save All Settings
+            </button>
+            <button type="button" onclick="testTelegramAlert()" class="px-4 py-3 rounded-xl bg-sky-600 hover:bg-sky-500 text-white font-bold text-xs transition">
+              Test Bot
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== TELEGRAM BOT LIVE FEED MODAL ==================== -->
+  <div id="tg-modal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="w-full max-w-md bg-slate-900 border border-slate-700 rounded-2xl p-5 shadow-2xl max-h-[85vh] flex flex-col">
+      <div class="flex items-center justify-between pb-3 border-b border-slate-800">
+        <div class="flex items-center gap-2">
+          <div class="w-8 h-8 rounded-xl bg-sky-500/20 text-sky-400 flex items-center justify-center">
+            <i data-lucide="send" class="w-4 h-4"></i>
+          </div>
+          <div>
+            <h3 class="text-sm font-extrabold text-white">Telegram Bot Webhook Feed</h3>
+            <p id="tg-status-text" class="text-[11px] text-slate-400">Live alerts for Register, Buy & Sell</p>
+          </div>
+        </div>
+        <button onclick="closeTelegramModal()" class="text-slate-400 hover:text-white"><i data-lucide="x" class="w-4 h-4"></i></button>
+      </div>
+      <div id="tg-logs-list" class="flex-1 overflow-y-auto space-y-2.5 my-3 pr-1">
+        <!-- Populated by JS -->
+      </div>
+      <p class="text-[11px] text-slate-400 text-center">Configure your Bot Token & Chat ID in Admin Panel (Key: 84709) for real Telegram delivery.</p>
+    </div>
+  </div>
+
+  <!-- ==================== APPLICATION LOGIC ==================== -->
+  <script>
+    // Constants & Storage Keys
+    const ADMIN_SECRET_KEY = '84709';
+    const STORAGE_KEYS = {
+      USERS: 'paymint_users_v1',
+      CURRENT_USER: 'paymint_current_user_v1',
+      ORDERS: 'paymint_orders_v1',
+      PLANS: 'paymint_drip_plans_v1',
+      SETTINGS: 'paymint_settings_v1',
+      TG_LOGS: 'paymint_tg_logs_v1'
+    };
+
+    // Package Amounts (Base Rate: ₹100 gives ₹5.52 profit => 5.52%)
+    const BUY_PACKAGES = [100, 200, 300, 450, 500, 1000, 1200];
+    const PROFIT_RATE = 0.0552; // 5.52%
+
+    let authMode = 'register';
+    let selectedBuyAmount = null;
+    let dripTimerInterval = null;
+
+    // Initialize State on Load
+    function initApp() {
+      if (!localStorage.getItem(STORAGE_KEYS.USERS)) {
+        localStorage.setItem(STORAGE_KEYS.USERS, JSON.stringify([]));
+      }
+      if (!localStorage.getItem(STORAGE_KEYS.ORDERS)) {
+        localStorage.setItem(STORAGE_KEYS.ORDERS, JSON.stringify([]));
+      }
+      if (!localStorage.getItem(STORAGE_KEYS.PLANS)) {
+        localStorage.setItem(STORAGE_KEYS.PLANS, JSON.stringify([]));
+      }
+      if (!localStorage.getItem(STORAGE_KEYS.SETTINGS)) {
+        localStorage.setItem(STORAGE_KEYS.SETTINGS, JSON.stringify({
+          adminUpi: 'paymint.admin@ybl',
+          adminQrUrl: '',
+          tgBotToken: '',
+          tgChatId: '',
+          cycleMinutes: 5,
+          cycleCount: 10
+        }));
+      }
+      if (!localStorage.getItem(STORAGE_KEYS.TG_LOGS)) {
+        localStorage.setItem(STORAGE_KEYS.TG_LOGS, JSON.stringify([]));
+      }
+
+      // Immediately catch up any elapsed 5-minute installments since last visit
+      processAutoDripCycles(true);
+
+      renderBuyPackages();
+      updateTgBadge();
+      checkSession();
+      startLiveDripTicker();
+      lucide.createIcons();
+    }
+
+    // Helper: Getters & Setters
+    const getUsers = () => JSON.parse(localStorage.getItem(STORAGE_KEYS.USERS) || '[]');
+    const saveUsers = (users) => localStorage.setItem(STORAGE_KEYS.USERS, JSON.stringify(users));
+    const getOrders = () => JSON.parse(localStorage.getItem(STORAGE_KEYS.ORDERS) || '[]');
+    const saveOrders = (orders) => localStorage.setItem(STORAGE_KEYS.ORDERS, JSON.stringify(orders));
+    const getPlans = () => JSON.parse(localStorage.getItem(STORAGE_KEYS.PLANS) || '[]');
+    const savePlans = (plans) => localStorage.setItem(STORAGE_KEYS.PLANS, JSON.stringify(plans));
+    const getSettings = () => {
+      const s = JSON.parse(localStorage.getItem(STORAGE_KEYS.SETTINGS) || '{}');
+      return {
+        adminUpi: s.adminUpi || 'paymint.admin@ybl',
+        adminQrUrl: s.adminQrUrl || '',
+        tgBotToken: s.tgBotToken || '',
+        tgChatId: s.tgChatId || '',
+        cycleMinutes: Number(s.cycleMinutes) > 0 ? Number(s.cycleMinutes) : 5,
+        cycleCount: Number(s.cycleCount) > 0 ? Number(s.cycleCount) : 10
+      };
+    };
+    const saveSettingsData = (s) => localStorage.setItem(STORAGE_KEYS.SETTINGS, JSON.stringify(s));
+    const getTgLogs = () => JSON.parse(localStorage.getItem(STORAGE_KEYS.TG_LOGS) || '[]');
+
+    function getCurrentUser() {
+      const id = localStorage.getItem(STORAGE_KEYS.CURRENT_USER);
+      if (!id) return null;
+      return getUsers().find(u => u.id === id) || null;
+    }
+
+    // ==================== AUTO 5-MINUTE ROI / INSTALLMENT DRIP ENGINE ====================
+    function processAutoDripCycles(isInitialCatchup = false) {
+      const plans = getPlans();
+      if (!plans.length) return;
+
+      const users = getUsers();
+      const orders = getOrders();
+      const now = Date.now();
+      let anyCredited = false;
+      const currentUser = getCurrentUser();
+
+      plans.forEach(plan => {
+        if (plan.status !== 'ACTIVE') return;
+
+        const intervalMs = plan.intervalMinutes * 60 * 1000;
+        const elapsedMs = now - plan.approvedAt;
+        if (elapsedMs < intervalMs) return;
+
+        // How many total installments should have been paid by now
+        const dueInstallments = Math.min(plan.totalInstallments, Math.floor(elapsedMs / intervalMs));
+        const newCyclesToPay = dueInstallments - plan.creditedInstallments;
+
+        if (newCyclesToPay > 0) {
+          const userIdx = users.findIndex(u => u.id === plan.userId);
+          for (let i = 0; i < newCyclesToPay; i++) {
+            const cycleNum = plan.creditedInstallments + 1;
+            // Ensure exact rounding on final installment so total equals exact totalReturn
+            const creditAmt = cycleNum === plan.totalInstallments
+              ? +(plan.totalReturn - plan.creditedAmount).toFixed(2)
+              : plan.perInstallment;
+
+            plan.creditedInstallments = cycleNum;
+            plan.creditedAmount = +(plan.creditedAmount + creditAmt).toFixed(2);
+            plan.lastCreditedAt = plan.approvedAt + cycleNum * intervalMs;
+
+            if (userIdx !== -1) {
+              users[userIdx].balance = +(users[userIdx].balance + creditAmt).toFixed(2);
+            }
+
+            orders.unshift({
+              id: 'DRIP' + now + '_' + cycleNum + '_' + Math.floor(Math.random() * 999),
+              userId: plan.userId,
+              userName: plan.userName,
+              userUpi: plan.userUpi || 'Wallet',
+              type: 'AUTO_ROI',
+              amount: plan.principal,
+              payout: creditAmt,
+              utr: `Cycle ${cycleNum}/${plan.totalInstallments} (₹${plan.principal} Plan)`,
+              status: 'APPROVED',
+              createdAt: new Date(plan.lastCreditedAt).toLocaleString('en-IN')
+            });
+
+            if (currentUser && currentUser.id === plan.userId && !isInitialCatchup) {
+              showToast(`⚡ Auto Credit +₹${creditAmt.toFixed(2)} (${cycleNum}/${plan.totalInstallments}) added to wallet!`, 'success');
+            }
+          }
+
+          if (plan.creditedInstallments >= plan.totalInstallments) {
+            plan.status = 'COMPLETED';
+          }
+          anyCredited = true;
+        }
+      });
+
+      if (anyCredited) {
+        savePlans(plans);
+        saveUsers(users);
+        saveOrders(orders);
+        if (currentUser) {
+          refreshUserUI();
+        }
+      }
+    }
+
+    function startLiveDripTicker() {
+      if (dripTimerInterval) clearInterval(dripTimerInterval);
+      dripTimerInterval = setInterval(() => {
+        processAutoDripCycles(false);
+        updateActivePlansCountdownUI();
+      }, 1000);
+    }
+
+    function renderActivePlansCard() {
+      const user = getCurrentUser();
+      const listEl = document.getElementById('active-plans-list');
+      const badgeEl = document.getElementById('active-plans-badge');
+      if (!user || !listEl) return;
+
+      const userPlans = getPlans().filter(p => p.userId === user.id);
+      const activeCount = userPlans.filter(p => p.status === 'ACTIVE').length;
+      badgeEl.textContent = `${activeCount} Active`;
+
+      if (!userPlans.length) {
+        listEl.innerHTML = `
+          <div class="p-3 rounded-xl bg-slate-900/80 border border-slate-800 text-center">
+            <p class="text-xs text-slate-400">Abhi koi active plan nahi hai. Buy karke har 5 min me auto return paayein!</p>
+          </div>
+        `;
+        return;
+      }
+
+      listEl.innerHTML = userPlans.slice(0, 4).map(plan => {
+        const pct = Math.min(100, Math.round((plan.creditedInstallments / plan.totalInstallments) * 100));
+        const isDone = plan.status === 'COMPLETED';
+        return `
+          <div class="p-3 rounded-xl bg-slate-900/90 border ${isDone ? 'border-emerald-500/30' : 'border-indigo-500/30'} space-y-2">
+            <div class="flex items-center justify-between">
+              <div>
+                <span class="text-xs font-extrabold text-white">Plan ₹${plan.principal}</span>
+                <span class="text-[11px] text-emerald-400 font-semibold ml-1.5">→ Total ₹${plan.totalReturn.toFixed(2)}</span>
+              </div>
+              ${isDone
+                ? `<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-500/20 text-emerald-300">Completed</span>`
+                : `<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-500/20 text-amber-300 tabular-nums" data-plan-timer="${plan.id}">05:00</span>`
+              }
+            </div>
+            <div class="w-full h-1.5 bg-slate-800 rounded-full overflow-hidden">
+              <div class="h-full ${isDone ? 'bg-emerald-500' : 'bg-indigo-500'} transition-all duration-500" style="width: ${pct}%"></div>
+            </div>
+            <div class="flex items-center justify-between text-[11px] text-slate-400">
+              <span>Credited: <strong class="text-white">₹${plan.creditedAmount.toFixed(2)}</strong> (${plan.creditedInstallments}/${plan.totalInstallments})</span>
+              <span class="text-indigo-300 font-semibold">+₹${plan.perInstallment.toFixed(2)} / ${plan.intervalMinutes}m</span>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      updateActivePlansCountdownUI();
+    }
+
+    function updateActivePlansCountdownUI() {
+      const timerEls = document.querySelectorAll('[data-plan-timer]');
+      if (!timerEls.length) return;
+      const plans = getPlans();
+      const now = Date.now();
+
+      timerEls.forEach(el => {
+        const planId = el.getAttribute('data-plan-timer');
+        const plan = plans.find(p => p.id === planId);
+        if (!plan || plan.status !== 'ACTIVE') {
+          el.textContent = 'Done';
+          return;
+        }
+        const intervalMs = plan.intervalMinutes * 60 * 1000;
+        const nextCreditAt = plan.approvedAt + (plan.creditedInstallments + 1) * intervalMs;
+        const diffSec = Math.max(0, Math.ceil((nextCreditAt - now) / 1000));
+        const mins = String(Math.floor(diffSec / 60)).padStart(2, '0');
+        const secs = String(diffSec % 60).padStart(2, '0');
+        el.textContent = `Next in ${mins}:${secs}`;
+      });
+    }
+
+    // Toast Notification
+    function showToast(message, type = 'success') {
+      const container = document.getElementById('toast-container');
+      const toast = document.createElement('div');
+      const colors = {
+        success: 'bg-emerald-600 border-emerald-400 text-white',
+        error: 'bg-rose-600 border-rose-400 text-white',
+        info: 'bg-indigo-600 border-indigo-400 text-white'
+      };
+      toast.className = `${colors[type] || colors.info} border px-4 py-3 rounded-xl shadow-xl text-xs font-bold flex items-center justify-between transition-all duration-300`;
+      toast.innerHTML = `<span>${message}</span>`;
+      container.appendChild(toast);
+      setTimeout(() => {
+        toast.style.opacity = '0';
+        setTimeout(() => toast.remove(), 300);
+      }, 3200);
+    }
+
+    // ==================== TELEGRAM BOT DISPATCHER ====================
+    async function sendTelegramNotification(eventTitle, detailsText) {
+      const settings = getSettings();
+      const timestamp = new Date().toLocaleString('en-IN');
+      const fullMessage = `🔔 *${eventTitle}*\n${detailsText}\n🕒 ${timestamp}`;
+
+      // Save to local Telegram Live Feed
+      const logs = getTgLogs();
+      logs.unshift({
+        id: Date.now(),
+        title: eventTitle,
+        body: detailsText,
+        time: timestamp,
+        delivered: Boolean(settings.tgBotToken && settings.tgChatId)
+      });
+      localStorage.setItem(STORAGE_KEYS.TG_LOGS, JSON.stringify(logs.slice(0, 50)));
+      updateTgBadge();
+
+      // Send via real Telegram Bot API if configured
+      if (settings.tgBotToken && settings.tgChatId) {
+        try {
+          await fetch(`https://api.telegram.org/bot${settings.tgBotToken.trim()}/sendMessage`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              chat_id: settings.tgChatId.trim(),
+              text: fullMessage,
+              parse_mode: 'Markdown'
+            })
+          });
+        } catch (err) {
+          console.error('Telegram API error:', err);
+        }
+      }
+    }
+
+    function updateTgBadge() {
+      const logs = getTgLogs();
+      const badge = document.getElementById('tg-badge');
+      if (logs.length > 0) {
+        badge.textContent = logs.length > 9 ? '9+' : logs.length;
+        badge.classList.remove('hidden');
+      }
+    }
+
+    // ==================== AUTHENTICATION & ₹50 BONUS ====================
+    function switchAuthMode(mode) {
+      authMode = mode;
+      const isReg = mode === 'register';
+      document.getElementById('tab-register').className = isReg
+        ? 'py-2 text-xs font-bold rounded-lg bg-indigo-600 text-white transition'
+        : 'py-2 text-xs font-bold rounded-lg text-slate-400 hover:text-white transition';
+      document.getElementById('tab-login').className = !isReg
+        ? 'py-2 text-xs font-bold rounded-lg bg-indigo-600 text-white transition'
+        : 'py-2 text-xs font-bold rounded-lg text-slate-400 hover:text-white transition';
+
+      document.getElementById('field-name').style.display = isReg ? 'block' : 'none';
+      document.getElementById('field-upi').style.display = isReg ? 'block' : 'none';
+      document.getElementById('auth-title').textContent = isReg ? 'Create Account' : 'Welcome Back';
+      document.getElementById('auth-subtitle').textContent = isReg
+        ? 'Instant ₹50 wallet credit + 5.52% P2P returns'
+        : 'Login to access your P2P wallet & orders';
+      document.getElementById('auth-submit-btn').innerHTML = isReg
+        ? '<span>Register & Claim ₹50 Free</span><i data-lucide="arrow-right" class="w-4 h-4"></i>'
+        : '<span>Login to Wallet</span><i data-lucide="arrow-right" class="w-4 h-4"></i>';
+      lucide.createIcons();
+    }
+
+    function handleAuthSubmit(e) {
+      e.preventDefault();
+      const phone = document.getElementById('auth-phone').value.trim();
+      const pass = document.getElementById('auth-pass').value.trim();
+      const users = getUsers();
+
+      if (authMode === 'register') {
+        const name = document.getElementById('auth-name').value.trim() || 'P2P User';
+        const upi = document.getElementById('auth-upi').value.trim();
+
+        if (users.some(u => u.phone === phone)) {
+          showToast('Account already exists! Please login.', 'error');
+          switchAuthMode('login');
+          return;
+        }
+
+        const newUser = {
+          id: 'USR' + Date.now(),
+          name,
+          phone,
+          pass,
+          upi,
+          balance: 50.00, // Instant ₹50 Free Registration Bonus
+          createdAt: new Date().toLocaleString('en-IN')
+        };
+
+        users.push(newUser);
+        saveUsers(users);
+        localStorage.setItem(STORAGE_KEYS.CURRENT_USER, newUser.id);
+
+        // Record ₹50 Bonus in History
+        const orders = getOrders();
+        orders.unshift({
+          id: 'ORD' + Date.now(),
+          userId: newUser.id,
+          userName: newUser.name,
+          userUpi: newUser.upi || 'Not Added',
+          type: 'BONUS',
+          amount: 50,
+          payout: 50,
+          utr: 'SIGNUP_FREE_50',
+          status: 'APPROVED',
+          createdAt: new Date().toLocaleString('en-IN')
+        });
+        saveOrders(orders);
+
+        // Send Telegram Bot Notification
+        sendTelegramNotification(
+          'NEW USER REGISTERED (+₹50 Bonus)',
+          `👤 Name: ${newUser.name}\n📱 Phone/ID: ${newUser.phone}\n🏦 UPI: ${newUser.upi || 'Not set'}\n🎁 Free Bonus: ₹50 Credited`
+        );
+
+        showToast('🎉 Registered! ₹50 Free Bonus added to your wallet!', 'success');
+        checkSession();
+      } else {
+        const user = users.find(u => u.phone === phone && u.pass === pass);
+        if (!user) {
+          showToast('Invalid credentials! Check phone/password.', 'error');
+          return;
+        }
+        localStorage.setItem(STORAGE_KEYS.CURRENT_USER, user.id);
+        showToast(`Welcome back, ${user.name}!`, 'success');
+        checkSession();
+      }
+    }
+
+    function logoutUser() {
+      localStorage.removeItem(STORAGE_KEYS.CURRENT_USER);
+      checkSession();
+      showToast('Logged out successfully', 'info');
+    }
+
+    function checkSession() {
+      const user = getCurrentUser();
+      const authScreen = document.getElementById('auth-screen');
+      const appScreen = document.getElementById('app-screen');
+      const bottomNav = document.getElementById('bottom-nav');
+      const logoutBtn = document.getElementById('logout-btn');
+
+      if (user) {
+        authScreen.classList.add('hidden');
+        appScreen.classList.remove('hidden');
+        bottomNav.classList.remove('hidden');
+        logoutBtn.classList.remove('hidden');
+        refreshUserUI();
+      } else {
+        authScreen.classList.remove('hidden');
+        appScreen.classList.add('hidden');
+        bottomNav.classList.add('hidden');
+        logoutBtn.classList.add('hidden');
+      }
+    }
+
+    // ==================== USER DASHBOARD & UPI MANAGEMENT ====================
+    function refreshUserUI() {
+      const user = getCurrentUser();
+      if (!user) return;
+
+      document.getElementById('display-user-name').textContent = user.name;
+      document.getElementById('wallet-balance').textContent = user.balance.toFixed(2);
+      document.getElementById('sell-wallet-balance').textContent = user.balance.toFixed(2);
+      document.getElementById('withdraw-wallet-balance').textContent = user.balance.toFixed(2);
+
+      const upiInput = document.getElementById('user-upi-input');
+      const upiPill = document.getElementById('upi-status-pill');
+      const sellUpiDisplay = document.getElementById('sell-upi-display');
+      const withdrawUpiDisplay = document.getElementById('withdraw-upi-display');
+
+      if (user.upi) {
+        upiInput.value = user.upi;
+        upiPill.textContent = 'Verified & Saved';
+        upiPill.className = 'px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-500/15 text-emerald-400';
+        sellUpiDisplay.textContent = user.upi;
+        withdrawUpiDisplay.textContent = user.upi;
+      } else {
+        upiInput.value = '';
+        upiPill.textContent = 'Not Saved';
+        upiPill.className = 'px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-500/15 text-amber-400';
+        sellUpiDisplay.textContent = 'Add on Home Tab';
+        withdrawUpiDisplay.textContent = 'Add on Home Tab';
+      }
+
+      renderActivePlansCard();
+      renderRecentHomeHistory();
+      renderHistory();
+      lucide.createIcons();
+    }
+
+    function saveUserUpi() {
+      const upiVal = document.getElementById('user-upi-input').value.trim();
+      if (!upiVal || !upiVal.includes('@')) {
+        showToast('Please enter a valid UPI ID (e.g. name@ybl)', 'error');
+        return;
+      }
+      const users = getUsers();
+      const current = getCurrentUser();
+      const idx = users.findIndex(u => u.id === current.id);
+      if (idx !== -1) {
+        users[idx].upi = upiVal;
+        saveUsers(users);
+        refreshUserUI();
+        showToast('UPI ID saved successfully!', 'success');
+      }
+    }
+
+    function switchTab(tabName) {
+      ['home', 'buy', 'sell', 'withdraw', 'history'].forEach(t => {
+        document.getElementById(`view-${t}`).classList.add('hidden');
+        const btn = document.getElementById(`nav-${t}`);
+        btn.className = 'nav-btn flex flex-col items-center justify-center py-1.5 rounded-xl text-slate-400 hover:text-white';
+      });
+      document.getElementById(`view-${tabName}`).classList.remove('hidden');
+      document.getElementById(`nav-${tabName}`).className = 'nav-btn flex flex-col items-center justify-center py-1.5 rounded-xl text-indigo-400 bg-indigo-500/10';
+      refreshUserUI();
+    }
+
+    function setWithdrawQuick(val) {
+      document.getElementById('withdraw-amount').value = val;
+    }
+
+    function setWithdrawAll() {
+      const user = getCurrentUser();
+      if (user) {
+        document.getElementById('withdraw-amount').value = Math.floor(user.balance);
+      }
+    }
+
+    // ==================== BUY SECTION (5.52% CALCULATION + QR + PHONEPE/PAYTM) ====================
+    function renderBuyPackages() {
+      const grid = document.getElementById('buy-packages-grid');
+      const settings = getSettings();
+      grid.innerHTML = BUY_PACKAGES.map(amt => {
+        const profit = +(amt * PROFIT_RATE).toFixed(2);
+        const totalReturn = +(amt + profit).toFixed(2);
+        const perDrip = +(totalReturn / settings.cycleCount).toFixed(2);
+        return `
+          <div class="glass-card rounded-2xl p-4 flex flex-col justify-between border border-slate-700/70 hover:border-indigo-500/60 transition">
+            <div>
+              <div class="flex items-center justify-between">
+                <span class="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded bg-indigo-500/15 text-indigo-300">+5.52%</span>
+                <span class="text-[11px] font-semibold text-emerald-400">+₹${profit.toFixed(2)}</span>
+              </div>
+              <h3 class="text-2xl font-extrabold text-white tabular-nums mt-2">₹${amt}</h3>
+              <p class="text-[11px] text-slate-400 mt-0.5">Total Return: <strong class="text-emerald-400">₹${totalReturn.toFixed(2)}</strong></p>
+              <p class="text-[10px] text-indigo-300 mt-1">⚡ ₹${perDrip.toFixed(2)} every ${settings.cycleMinutes} min (×${settings.cycleCount})</p>
+            </div>
+            <button onclick="openBuyModal(${amt})" class="mt-3.5 w-full py-2.5 rounded-xl gradient-brand hover:opacity-95 text-white font-bold text-xs shadow transition">
+              Buy Now
+            </button>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function openBuyModal(amount) {
+      const user = getCurrentUser();
+      if (!user) return;
+      selectedBuyAmount = amount;
+      const totalReturn = +(amount + amount * PROFIT_RATE).toFixed(2);
+      const settings = getSettings();
+
+      document.getElementById('modal-pay-amount').textContent = amount;
+      document.getElementById('modal-return-amount').textContent = totalReturn.toFixed(2);
+      document.getElementById('modal-admin-upi').textContent = settings.adminUpi;
+      document.getElementById('payment-utr').value = '';
+
+      // QR Code URL (Custom QR image from Admin OR dynamic UPI QR generator)
+      const upiDeepLink = `upi://pay?pa=${encodeURIComponent(settings.adminUpi)}&pn=PayMintP2P&am=${amount}&cu=INR`;
+      const qrSrc = settings.adminQrUrl && settings.adminQrUrl.trim() !== ''
+        ? settings.adminQrUrl.trim()
+        : `https://api.qrserver.com/v1/create-qr-code/?size=240x240&data=${encodeURIComponent(upiDeepLink)}`;
+      document.getElementById('modal-qr-img').src = qrSrc;
+
+      // PhonePe / Paytm / GPay Deep Links
+      document.getElementById('link-phonepe').href = `phonepe://pay?pa=${encodeURIComponent(settings.adminUpi)}&pn=PayMintP2P&am=${amount}&cu=INR`;
+      document.getElementById('link-paytm').href = `paytmmp://pay?pa=${encodeURIComponent(settings.adminUpi)}&pn=PayMintP2P&am=${amount}&cu=INR`;
+      document.getElementById('link-gpay').href = upiDeepLink;
+
+      document.getElementById('payment-modal').classList.remove('hidden');
+      lucide.createIcons();
+    }
+
+    function closePaymentModal() {
+      document.getElementById('payment-modal').classList.add('hidden');
+    }
+
+    function copyAdminUpi() {
+      const upi = document.getElementById('modal-admin-upi').textContent;
+      const temp = document.createElement('input');
+      temp.value = upi;
+      document.body.appendChild(temp);
+      temp.select();
+      document.execCommand('copy');
+      document.body.removeChild(temp);
+      showToast('Admin UPI ID copied!', 'success');
+    }
+
+    function submitBuyPayment(e) {
+      e.preventDefault();
+      const user = getCurrentUser();
+      const utr = document.getElementById('payment-utr').value.trim();
+      if (!user || !selectedBuyAmount) return;
+
+      const payout = +(selectedBuyAmount + selectedBuyAmount * PROFIT_RATE).toFixed(2);
+      const orders = getOrders();
+      const newOrder = {
+        id: 'BUY' + Date.now(),
+        userId: user.id,
+        userName: user.name,
+        userUpi: user.upi || 'Not Added',
+        type: 'BUY',
+        amount: selectedBuyAmount,
+        payout: payout,
+        utr: utr,
+        status: 'PENDING', // Remains pending until Admin approves
+        createdAt: new Date().toLocaleString('en-IN')
+      };
+
+      orders.unshift(newOrder);
+      saveOrders(orders);
+
+      sendTelegramNotification(
+        'NEW BUY ORDER (Pending Approval)',
+        `👤 User: ${user.name} (${user.phone})\n💰 Paid Amount: ₹${selectedBuyAmount}\n📈 Return on Approval: ₹${payout}\n🧾 UTR: ${utr}\n🏦 User UPI: ${user.upi || 'Not Set'}`
+      );
+
+      closePaymentModal();
+      refreshUserUI();
+      showToast('Payment submitted! Pending Admin approval.', 'info');
+      switchTab('history');
+    }
+
+    // ==================== SELL (+₹105) & WITHDRAWAL (MIN ₹200) ====================
+    function createSellOrder() {
+      const user = getCurrentUser();
+      if (!user) return;
+      if (!user.upi) {
+        showToast('Please add & save your UPI ID on Home tab first!', 'error');
+        switchTab('home');
+        return;
+      }
+
+      const orders = getOrders();
+      const sellOrder = {
+        id: 'SELL' + Date.now(),
+        userId: user.id,
+        userName: user.name,
+        userUpi: user.upi,
+        type: 'SELL',
+        amount: 100,
+        payout: 105, // Sell credits ₹105
+        utr: 'P2P_SELL_105',
+        status: 'PENDING',
+        createdAt: new Date().toLocaleString('en-IN')
+      };
+
+      orders.unshift(sellOrder);
+      saveOrders(orders);
+
+      sendTelegramNotification(
+        'NEW SELL ORDER (+₹105 Credit Request)',
+        `👤 User: ${user.name} (${user.phone})\n💵 Sell Credit: ₹105\n🏦 User UPI: ${user.upi}\n⏳ Status: Waiting Admin Approval`
+      );
+
+      refreshUserUI();
+      showToast('Sell order placed! ₹105 will credit on Admin approval.', 'success');
+      switchTab('history');
+    }
+
+    function handleWithdraw(e) {
+      e.preventDefault();
+      const user = getCurrentUser();
+      const amt = parseFloat(document.getElementById('withdraw-amount').value);
+
+      if (!user.upi) {
+        showToast('Please save your UPI ID on Home tab first!', 'error');
+        switchTab('home');
+        return;
+      }
+      if (isNaN(amt) || amt < 200) {
+        showToast('Minimum withdrawal amount is ₹200!', 'error');
+        return;
+      }
+      if (amt > user.balance) {
+        showToast('Insufficient wallet balance!', 'error');
+        return;
+      }
+
+      // Deduct balance immediately & hold as pending withdrawal
+      const users = getUsers();
+      const idx = users.findIndex(u => u.id === user.id);
+      users[idx].balance = +(users[idx].balance - amt).toFixed(2);
+      saveUsers(users);
+
+      const orders = getOrders();
+      orders.unshift({
+        id: 'WDR' + Date.now(),
+        userId: user.id,
+        userName: user.name,
+        userUpi: user.upi,
+        type: 'WITHDRAW',
+        amount: amt,
+        payout: amt,
+        utr: 'UPI_PAYOUT',
+        status: 'PENDING',
+        createdAt: new Date().toLocaleString('en-IN')
+      });
+      saveOrders(orders);
+
+      sendTelegramNotification(
+        'NEW WITHDRAWAL REQUEST',
+        `👤 User: ${user.name} (${user.phone})\n💸 Withdraw Amount: ₹${amt}\n🏦 Pay To UPI: ${user.upi}`
+      );
+
+      document.getElementById('withdraw-amount').value = '';
+      refreshUserUI();
+      showToast(`Withdrawal of ₹${amt} submitted for Admin approval!`, 'success');
+      switchTab('history');
+    }
+
+    // ==================== TRANSACTION HISTORY RENDERING ====================
+    function renderOrderCard(o) {
+      const badgeStyles = {
+        PENDING: 'bg-amber-500/15 text-amber-400 border-amber-500/30',
+        APPROVED: 'bg-emerald-500/15 text-emerald-400 border-emerald-500/30',
+        REJECTED: 'bg-rose-500/15 text-rose-400 border-rose-500/30'
+      };
+      const typeLabels = {
+        BUY: { title: `Buy Package (₹${o.amount})`, sub: `5m Drip Plan: ₹${o.payout} • UTR: ${o.utr}`, icon: 'arrow-down-left', color: 'text-indigo-400 bg-indigo-500/15' },
+        AUTO_ROI: { title: `Auto 5-Min Credit`, sub: `${o.utr}`, icon: 'timer', color: 'text-cyan-400 bg-cyan-500/15' },
+        SELL: { title: `P2P Sell Order`, sub: `Credit: +₹${o.payout} • UPI: ${o.userUpi}`, icon: 'repeat', color: 'text-emerald-400 bg-emerald-500/15' },
+        WITHDRAW: { title: `UPI Withdrawal`, sub: `To: ${o.userUpi}`, icon: 'arrow-up-right', color: 'text-rose-400 bg-rose-500/15' },
+        BONUS: { title: `Signup Welcome Bonus`, sub: `Free ₹50 Registration Reward`, icon: 'gift', color: 'text-amber-400 bg-amber-500/15' }
+      };
+      const meta = typeLabels[o.type] || typeLabels.BUY;
+
+      return `
+        <div class="glass-card rounded-xl p-3 flex items-center justify-between gap-2">
+          <div class="flex items-center gap-2.5 min-w-0">
+            <div class="w-9 h-9 rounded-xl ${meta.color} flex items-center justify-center shrink-0">
+              <i data-lucide="${meta.icon}" class="w-4 h-4"></i>
+            </div>
+            <div class="min-w-0">
+              <p class="text-xs font-bold text-white truncate">${meta.title}</p>
+              <p class="text-[11px] text-slate-400 truncate">${meta.sub}</p>
+              <p class="text-[10px] text-slate-500 mt-0.5">${o.createdAt}</p>
+            </div>
+          </div>
+          <div class="text-right shrink-0">
+            <p class="text-xs font-extrabold text-white tabular-nums">₹${o.payout}</p>
+            <span class="inline-block mt-1 px-2 py-0.5 rounded-full text-[10px] font-bold border ${badgeStyles[o.status]}">${o.status}</span>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderRecentHomeHistory() {
+      const user = getCurrentUser();
+      if (!user) return;
+      const myOrders = getOrders().filter(o => o.userId === user.id).slice(0, 3);
+      const container = document.getElementById('home-recent-list');
+      container.innerHTML = myOrders.length
+        ? myOrders.map(renderOrderCard).join('')
+        : `<p class="text-xs text-slate-500 text-center py-4">No transactions yet. Start by buying a package!</p>`;
+    }
+
+    function renderHistory() {
+      const user = getCurrentUser();
+      if (!user) return;
+      const filter = document.getElementById('history-filter').value;
+      let myOrders = getOrders().filter(o => o.userId === user.id);
+      if (filter !== 'ALL') {
+        myOrders = myOrders.filter(o => o.type === filter);
+      }
+      const container = document.getElementById('full-history-list');
+      container.innerHTML = myOrders.length
+        ? myOrders.map(renderOrderCard).join('')
+        : `<div class="glass-card rounded-2xl p-8 text-center text-xs text-slate-400">No records found for this filter.</div>`;
+      lucide.createIcons();
+    }
+
+    // ==================== ADMIN PANEL (KEY: 84709) ====================
+    function openAdminAuth() {
+      document.getElementById('admin-key-input').value = '';
+      document.getElementById('admin-auth-modal').classList.remove('hidden');
+      lucide.createIcons();
+    }
+
+    function closeAdminAuth() {
+      document.getElementById('admin-auth-modal').classList.add('hidden');
+    }
+
+    function verifyAdminKey(e) {
+      e.preventDefault();
+      const key = document.getElementById('admin-key-input').value.trim();
+      if (key === ADMIN_SECRET_KEY) {
+        closeAdminAuth();
+        openAdminPanel();
+        showToast('Admin Panel Unlocked!', 'success');
+      } else {
+        showToast('Invalid Admin Key! Access Denied.', 'error');
+      }
+    }
+
+    function openAdminPanel() {
+      document.getElementById('admin-panel-modal').classList.remove('hidden');
+      const settings = getSettings();
+      document.getElementById('set-cycle-minutes').value = settings.cycleMinutes;
+      document.getElementById('set-cycle-count').value = settings.cycleCount;
+      document.getElementById('set-admin-upi').value = settings.adminUpi || '';
+      document.getElementById('set-admin-qr').value = settings.adminQrUrl || '';
+      document.getElementById('set-tg-token').value = settings.tgBotToken || '';
+      document.getElementById('set-tg-chatid').value = settings.tgChatId || '';
+      refreshAdminData();
+    }
+
+    function closeAdminPanel() {
+      document.getElementById('admin-panel-modal').classList.add('hidden');
+      refreshUserUI();
+    }
+
+    function switchAdminTab(tab) {
+      ['orders', 'users', 'settings'].forEach(t => {
+        document.getElementById(`admin-view-${t}`).classList.add('hidden');
+        document.getElementById(`atab-${t}`).className = 'py-2 rounded-lg text-xs font-bold text-slate-400 hover:text-white';
+      });
+      document.getElementById(`admin-view-${tab}`).classList.remove('hidden');
+      document.getElementById(`atab-${tab}`).className = 'py-2 rounded-lg text-xs font-bold bg-indigo-600 text-white';
+    }
+
+    function refreshAdminData() {
+      const users = getUsers();
+      const orders = getOrders();
+      const pendingOrders = orders.filter(o => o.status === 'PENDING');
+      const approvedVol = orders.filter(o => o.status === 'APPROVED' && o.type === 'BUY').reduce((sum, o) => sum + Number(o.amount), 0);
+
+      document.getElementById('admin-stat-users').textContent = users.length;
+      document.getElementById('admin-stat-pending').textContent = pendingOrders.length;
+      document.getElementById('admin-stat-volume').textContent = approvedVol.toFixed(0);
+
+      // Render All Orders for Admin Approval
+      const ordersContainer = document.getElementById('admin-orders-list');
+      ordersContainer.innerHTML = orders.length ? orders.map(o => `
+        <div class="glass-card rounded-2xl p-3.5 space-y-2.5 border ${o.status === 'PENDING' ? 'border-amber-500/40' : 'border-slate-800'}">
+          <div class="flex items-start justify-between gap-2">
+            <div>
+              <div class="flex items-center gap-1.5">
+                <span class="px-2 py-0.5 rounded text-[10px] font-extrabold bg-indigo-500/20 text-indigo-300">${o.type}</span>
+                <span class="text-xs font-bold text-white">${o.userName}</span>
+              </div>
+              <p class="text-[11px] text-slate-300 mt-1">Amount: <strong>₹${o.amount}</strong> → Payout/Credit: <strong class="text-emerald-400">₹${o.payout}</strong></p>
+              <p class="text-[11px] text-slate-400">User UPI: <span class="text-amber-300 font-semibold">${o.userUpi}</span> | UTR: <span class="text-white font-mono">${o.utr}</span></p>
+              <p class="text-[10px] text-slate-500">${o.createdAt}</p>
+            </div>
+            <span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${
+              o.status === 'PENDING' ? 'bg-amber-500/20 text-amber-300' :
+              o.status === 'APPROVED' ? 'bg-emerald-500/20 text-emerald-300' : 'bg-rose-500/20 text-rose-300'
+            }">${o.status}</span>
+          </div>
+
+          ${o.status === 'PENDING' ? `
+            <div class="grid grid-cols-2 gap-2 pt-2 border-t border-slate-800">
+              <button onclick="processAdminOrder('${o.id}', 'APPROVED')" class="py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs transition">
+                ✓ Approve & Credit
+              </button>
+              <button onclick="processAdminOrder('${o.id}', 'REJECTED')" class="py-2 rounded-xl bg-rose-600/80 hover:bg-rose-600 text-white font-bold text-xs transition">
+                ✕ Reject
+              </button>
+            </div>
+          ` : ''}
+        </div>
+      `).join('') : `<p class="text-xs text-slate-400 text-center py-6">No orders yet.</p>`;
+
+      // Render Registered Users Directory
+      const usersContainer = document.getElementById('admin-users-list');
+      usersContainer.innerHTML = users.length ? users.map(u => `
+        <div class="glass-card rounded-2xl p-3.5 flex items-center justify-between gap-2">
+          <div>
+            <p class="text-xs font-extrabold text-white">${u.name} <span class="text-slate-400 font-normal">(${u.phone})</span></p>
+            <p class="text-[11px] text-emerald-400 mt-0.5">Saved UPI: ${u.upi || 'Not Added Yet'}</p>
+            <p class="text-[10px] text-slate-500">Joined: ${u.createdAt}</p>
+          </div>
+          <div class="text-right">
+            <p class="text-[11px] text-slate-400">Wallet</p>
+            <p class="text-sm font-extrabold text-white tabular-nums">₹${u.balance.toFixed(2)}</p>
+          </div>
+        </div>
+      `).join('') : `<p class="text-xs text-slate-400 text-center py-6">No users registered yet.</p>`;
+
+      lucide.createIcons();
+    }
+
+    function processAdminOrder(orderId, decision) {
+      const orders = getOrders();
+      const users = getUsers();
+      const orderIdx = orders.findIndex(o => o.id === orderId);
+      if (orderIdx === -1) return;
+
+      const order = orders[orderIdx];
+      if (order.status !== 'PENDING') return;
+
+      order.status = decision;
+      const userIdx = users.findIndex(u => u.id === order.userId);
+      const settings = getSettings();
+
+      if (decision === 'APPROVED') {
+        if (order.type === 'BUY') {
+          // Create an Auto 5-Minute Drip Plan instead of lump-sum credit
+          const plans = getPlans();
+          const totalReturn = Number(order.payout);
+          const totalInstallments = settings.cycleCount;
+          const intervalMinutes = settings.cycleMinutes;
+          const perInstallment = +(totalReturn / totalInstallments).toFixed(2);
+
+          plans.unshift({
+            id: 'PLN' + Date.now(),
+            orderId: order.id,
+            userId: order.userId,
+            userName: order.userName,
+            userUpi: order.userUpi,
+            principal: Number(order.amount),
+            totalReturn: totalReturn,
+            perInstallment: perInstallment,
+            totalInstallments: totalInstallments,
+            creditedInstallments: 0,
+            creditedAmount: 0,
+            intervalMinutes: intervalMinutes,
+            approvedAt: Date.now(),
+            lastCreditedAt: null,
+            status: 'ACTIVE'
+          });
+          savePlans(plans);
+
+          sendTelegramNotification(
+            `BUY APPROVED — AUTO ${intervalMinutes}-MIN DRIP STARTED`,
+            `👤 User: ${order.userName}\n💰 Principal: ₹${order.amount} → Total: ₹${totalReturn}\n⏱ Drip: ₹${perInstallment} every ${intervalMinutes} min (×${totalInstallments})\n🆔 Order ID: ${order.id}`
+          );
+          showToast(`Buy Approved! Auto ${intervalMinutes}-min drip started for ${order.userName}.`, 'success');
+        } else if (order.type === 'SELL') {
+          if (userIdx !== -1) {
+            users[userIdx].balance = +(users[userIdx].balance + Number(order.payout)).toFixed(2);
+          }
+          sendTelegramNotification(
+            `ORDER APPROVED BY ADMIN (${order.type})`,
+            `👤 User: ${order.userName}\n💰 Credited/Paid: ₹${order.payout}\n🆔 Order ID: ${order.id}`
+          );
+          showToast(`Sell Order ${order.id} Approved (+₹105)!`, 'success');
+        } else {
+          // WITHDRAW approved
+          sendTelegramNotification(
+            `WITHDRAWAL APPROVED BY ADMIN`,
+            `👤 User: ${order.userName}\n💸 Paid to UPI (${order.userUpi}): ₹${order.payout}\n🆔 Order ID: ${order.id}`
+          );
+          showToast(`Withdrawal ${order.id} Approved!`, 'success');
+        }
+      } else {
+        // If Withdrawal is rejected, refund deducted amount back to user wallet
+        if (order.type === 'WITHDRAW' && userIdx !== -1) {
+          users[userIdx].balance = +(users[userIdx].balance + Number(order.amount)).toFixed(2);
+        }
+        sendTelegramNotification(
+          `ORDER REJECTED BY ADMIN (${order.type})`,
+          `👤 User: ${order.userName}\n💰 Amount: ₹${order.amount}\n🆔 Order ID: ${order.id}`
+        );
+        showToast(`Order ${order.id} Rejected.`, 'error');
+      }
+
+      saveUsers(users);
+      saveOrders(orders);
+      refreshAdminData();
+    }
+
+    function saveAdminSettings(e) {
+      e.preventDefault();
+      const updated = {
+        cycleMinutes: Math.max(1, parseInt(document.getElementById('set-cycle-minutes').value, 10) || 5),
+        cycleCount: Math.max(1, parseInt(document.getElementById('set-cycle-count').value, 10) || 10),
+        adminUpi: document.getElementById('set-admin-upi').value.trim(),
+        adminQrUrl: document.getElementById('set-admin-qr').value.trim(),
+        tgBotToken: document.getElementById('set-tg-token').value.trim(),
+        tgChatId: document.getElementById('set-tg-chatid').value.trim()
+      };
+      saveSettingsData(updated);
+      renderBuyPackages();
+      showToast('Auto-cycle, QR & Telegram Bot settings saved!', 'success');
+    }
+          // For WITHDRAW, balance was already deducted upon request; approval marks payout sent
+        }
+        sendTelegramNotification(
+          `ORDER APPROVED BY ADMIN (${order.type})`,
+          `👤 User: ${order.userName}\n💰 Credited/Paid: ₹${order.payout}\n🆔 Order ID: ${order.id}`
+        );
+        showToast(`Order ${order.id} Approved!`, 'success');
+      } else {
+        // If Withdrawal is rejected, refund deducted amount back to user wallet
+        if (order.type === 'WITHDRAW' && userIdx !== -1) {
+          users[userIdx].balance = +(users[userIdx].balance + Number(order.amount)).toFixed(2);
+        }
+        sendTelegramNotification(
+          `ORDER REJECTED BY ADMIN (${order.type})`,
+          `👤 User: ${order.userName}\n💰 Amount: ₹${order.amount}\n🆔 Order ID: ${order.id}`
+        );
+        showToast(`Order ${order.id} Rejected.`, 'error');
+      }
+
+      saveUsers(users);
+      saveOrders(orders);
+      refreshAdminData();
+    }
+
+    function saveAdminSettings(e) {
+      e.preventDefault();
+      const updated = {
+        adminUpi: document.getElementById('set-admin-upi').value.trim(),
+        adminQrUrl: document.getElementById('set-admin-qr').value.trim(),
+        tgBotToken: document.getElementById('set-tg-token').value.trim(),
+        tgChatId: document.getElementById('set-tg-chatid').value.trim()
+      };
+      saveSettingsData(updated);
+      showToast('Admin QR & Telegram Bot settings saved!', 'success');
+    }
+
+    function testTelegramAlert() {
+      saveAdminSettings(new Event('submit'));
+      sendTelegramNotification(
+        'TELEGRAM BOT CONNECTED',
+        '✅ Your PayMint P2P Admin Bot is active and receiving live alerts!'
+      );
+      showToast('Test notification dispatched to Telegram!', 'info');
+    }
+
+    // ==================== TELEGRAM LIVE LOGS MODAL ====================
+    function openTelegramModal() {
+      const logs = getTgLogs();
+      const settings = getSettings();
+      const statusText = document.getElementById('tg-status-text');
+      statusText.textContent = (settings.tgBotToken && settings.tgChatId)
+        ? 'Connected to Real Telegram Bot API'
+        : 'Preview Mode (Add Bot Token in Admin Key 84709)';
+
+      const list = document.getElementById('tg-logs-list');
+      list.innerHTML = logs.length ? logs.map(l => `
+        <div class="p-3 rounded-xl bg-slate-950 border border-slate-800 text-xs space-y-1">
+          <div class="flex items-center justify-between">
+            <span class="font-bold text-sky-400">${l.title}</span>
+            <span class="text-[10px] px-1.5 py-0.5 rounded ${l.delivered ? 'bg-emerald-500/15 text-emerald-400' : 'bg-slate-800 text-slate-400'}">
+              ${l.delivered ? 'Sent to TG' : 'Logged'}
+            </span>
+          </div>
+          <pre class="whitespace-pre-wrap font-sans text-[11px] text-slate-300 leading-relaxed">${l.body}</pre>
+          <p class="text-[10px] text-slate-500">${l.time}</p>
+        </div>
+      `).join('') : `<p class="text-xs text-slate-500 text-center py-8">No Telegram bot alerts yet. Register, Buy, or Sell to trigger!</p>`;
+
+      document.getElementById('tg-modal').classList.remove('hidden');
+      lucide.createIcons();
+    }
+
+    function closeTelegramModal() {
+      document.getElementById('tg-modal').classList.add('hidden');
+    }
+
+    // Boot Application
+    window.addEventListener('DOMContentLoaded', initApp);
+  </script>
+</body>
+</html>
