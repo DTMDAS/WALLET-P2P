@@ -86,4 +86,1506 @@
       background: var(--card2); border: 1px solid #26344d; border-radius: 14px; padding: 13px;
       display: flex; flex-direction: column; justify-content: space-between;
     }
-    .pkg-amt { font-size: 20px; font-weight: 900;
+    .pkg-amt { font-size: 20px; font-weight: 900; color: #fff; }
+    .pkg-profit { font-size: 12px; color: #34d399; font-weight: 700; margin: 3px 0; }
+    .pkg-total { font-size: 11px; color: var(--muted); margin-bottom: 10px; }
+
+    /* Sell Tiers Grid */
+    .sell-tiers-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; margin: 12px 0 14px; }
+    .sell-tier-btn {
+      background: #090e1a; border: 1px solid #283548; border-radius: 10px; padding: 8px 4px;
+      color: #e2e8f0; cursor: pointer; text-align: center;
+    }
+    .sell-tier-btn.selected { border-color: var(--warn); background: rgba(245, 158, 11, 0.16); color: #fbbf24; }
+    .sell-tier-tag { display: block; font-size: 9px; color: var(--muted); font-weight: 700; text-transform: uppercase; }
+    .sell-tier-val { display: block; font-size: 13px; font-weight: 900; margin-top: 2px; }
+
+    /* Drip & Watch Progress */
+    .drip-item { background: #0b1324; border: 1px solid #1e3a5f; border-radius: 12px; padding: 11px; margin-bottom: 8px; }
+    .drip-top { display: flex; justify-content: space-between; font-size: 13px; font-weight: 700; margin-bottom: 5px; }
+    .progress-bg { height: 8px; background: #1e293b; border-radius: 99px; overflow: hidden; margin: 7px 0; }
+    .progress-fill { height: 100%; background: linear-gradient(90deg, var(--primary), #3b82f6); transition: width 0.3s; }
+    .watch-card {
+      background: linear-gradient(135deg, rgba(59, 130, 246, 0.16), rgba(16, 185, 129, 0.12));
+      border: 1px solid #2563eb; border-radius: 16px; padding: 15px; margin-bottom: 14px;
+    }
+
+    /* History & Badges */
+    .tx-item {
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 11px 0; border-bottom: 1px solid var(--border); font-size: 13px;
+    }
+    .tx-item:last-child { border-bottom: none; }
+    .badge { padding: 3px 8px; border-radius: 99px; font-size: 10px; font-weight: 800; text-transform: uppercase; }
+    .b-pending { background: rgba(245, 158, 11, 0.16); color: #fbbf24; }
+    .b-approved { background: rgba(16, 185, 129, 0.16); color: #34d399; }
+    .b-rejected { background: rgba(239, 68, 68, 0.16); color: #f87171; }
+
+    /* Bottom Nav */
+    .bottom-nav {
+      position: fixed; bottom: 0; left: 0; right: 0; z-index: 40;
+      background: rgba(10, 15, 28, 0.96); backdrop-filter: blur(10px);
+      border-top: 1px solid var(--border); display: flex; justify-content: space-around; padding: 8px 4px;
+    }
+    .nav-btn {
+      background: none; border: none; color: var(--muted); font-size: 11px; font-weight: 700;
+      display: flex; flex-direction: column; align-items: center; gap: 3px; cursor: pointer; padding: 4px 8px;
+    }
+    .nav-btn.active { color: var(--primary); }
+
+    /* Modal */
+    .modal-backdrop {
+      position: fixed; inset: 0; background: rgba(0, 0, 0, 0.82); z-index: 60;
+      display: flex; align-items: center; justify-content: center; padding: 14px;
+    }
+    .modal-box {
+      background: var(--card); border: 1px solid #334155; border-radius: 18px;
+      width: 100%; max-width: 450px; max-height: 90vh; overflow-y: auto; padding: 18px;
+    }
+    .qr-wrap {
+      background: #fff; padding: 12px; border-radius: 14px; width: 210px; height: 210px;
+      margin: 10px auto; display: flex; align-items: center; justify-content: center;
+    }
+    .qr-wrap img { max-width: 100%; max-height: 100%; object-fit: contain; border-radius: 6px; }
+    .upi-apps { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; margin: 12px 0; }
+    .upi-app-btn {
+      padding: 10px 6px; border-radius: 10px; border: 1px solid #334155; background: #131d33;
+      color: #fff; font-size: 12px; font-weight: 800; text-align: center; text-decoration: none; display: block;
+    }
+
+    /* Toast & Tabs */
+    .toast {
+      position: fixed; top: 64px; left: 50%; transform: translateX(-50%); z-index: 90;
+      background: #1e293b; color: #fff; border: 1px solid #475569; padding: 10px 16px;
+      border-radius: 99px; font-size: 13px; font-weight: 700; box-shadow: 0 10px 25px rgba(0,0,0,0.5);
+    }
+    .tabs-row { display: flex; gap: 6px; margin-bottom: 12px; overflow-x: auto; }
+    .tab-pill {
+      padding: 7px 12px; border-radius: 99px; border: 1px solid #334155; background: #0f172a;
+      color: #94a3b8; font-size: 12px; font-weight: 700; cursor: pointer; white-space: nowrap;
+    }
+    .tab-pill.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+  </style>
+</head>
+<body>
+
+  <!-- Top Header -->
+  <header class="topbar">
+    <div class="brand">
+      <span class="brand-badge">P2P</span>
+      <span>PayP2P India</span>
+      <span id="storageStatusBadge" class="sync-pill">Saved</span>
+    </div>
+    <div style="display:flex; gap:6px; align-items:center;">
+      <button type="button" class="admin-btn" data-action="openAdmin">Admin</button>
+      <button id="btnLogout" type="button" class="admin-btn hidden" data-action="logout" style="border-color:#7f1d1d;color:#fca5a5;">Logout</button>
+    </div>
+  </header>
+
+  <div id="toast" class="toast hidden"></div>
+
+  <!-- AUTH SCREEN -->
+  <main id="authScreen" class="container">
+    <div class="card" style="margin-top:12px;">
+      <div style="text-align:center; margin-bottom:14px;">
+        <span class="badge b-approved" style="font-size:11px; padding:5px 10px;">NEW USER OFFER: ₹50 FREE BONUS</span>
+        <h2 style="font-size:21px; margin-top:8px;">Welcome to PayP2P</h2>
+        <p style="font-size:12px; color:var(--muted); margin-top:4px;">Register for ₹50 free, save UPI, earn every 5m & win a Free Smart Watch at 50 tasks.</p>
+      </div>
+
+      <div class="tabs-row" style="justify-content:center;">
+        <button id="tabRegBtn" type="button" class="tab-pill active" data-action="switchAuth" data-mode="REGISTER">Register (+₹50 Free)</button>
+        <button id="tabLoginBtn" type="button" class="tab-pill" data-action="switchAuth" data-mode="LOGIN">Login</button>
+      </div>
+
+      <div id="regFields">
+        <div class="field">
+          <label>Full Name</label>
+          <input id="inpName" class="input" type="text" placeholder="Enter your full name" />
+        </div>
+        <div class="field">
+          <label>Your UPI ID (Optional now, can save later)</label>
+          <input id="inpRegUpi" class="input" type="text" placeholder="example@ybl / 9876543210@paytm" />
+        </div>
+      </div>
+      <div class="field">
+        <label>Mobile Number</label>
+        <input id="inpPhone" class="input" type="tel" maxlength="10" placeholder="10-digit mobile number" />
+      </div>
+      <div class="field">
+        <label>Password</label>
+        <input id="inpPass" class="input" type="password" placeholder="Create or enter password" />
+      </div>
+      <button id="btnAuthSubmit" type="button" class="btn btn-primary" data-action="submitAuth">Register & Claim ₹50 Free</button>
+
+      <div style="margin-top:12px; border-top:1px solid var(--border); padding-top:12px;">
+        <button type="button" class="btn btn-outline" data-action="demoLogin">⚡ 1-Click Instant Demo Login</button>
+      </div>
+    </div>
+  </main>
+
+  <!-- APP SCREEN -->
+  <main id="appScreen" class="container hidden">
+    <!-- Wallet Hero -->
+    <div class="wallet-hero">
+      <div style="display:flex; justify-content:space-between; align-items:center;">
+        <span class="bal-label">AVAILABLE WALLET BALANCE</span>
+        <span id="userGreeting" style="font-size:12px; color:#d1fae5; font-weight:700;"></span>
+      </div>
+      <div class="bal-val">₹<span id="walletBalance">0.00</span></div>
+      <div class="stats-row">
+        <div class="stat-box">
+          <span>Saved Payout UPI</span>
+          <strong id="savedUpiDisplay">Not Set</strong>
+        </div>
+        <div class="stat-box">
+          <span>Tasks & Smart Watch</span>
+          <strong id="heroTaskBadge">0 / 50 Tasks</strong>
+        </div>
+      </div>
+    </div>
+
+    <!-- HOME TAB -->
+    <section id="viewHome">
+      <!-- 50 Tasks = 1 Free Smart Watch Offer -->
+      <div class="watch-card">
+        <div class="card-title" style="margin-bottom:4px;">
+          <span>⌚ 50 Tasks = 1 FREE SMART WATCH</span>
+          <span id="watchTaskCountText" class="badge b-pending">0 / 50</span>
+        </div>
+        <p style="font-size:12px; color:#cbd5e1;">
+          Complete 50 tasks (Buy, Sell, 5m Drip credits & orders) to unlock <strong>1 Free Smart Watch</strong>!
+        </p>
+        <div class="progress-bg">
+          <div id="watchProgressBar" class="progress-fill" style="width:0%"></div>
+        </div>
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-top:8px;">
+          <span id="watchStatusNote" style="font-size:11px; color:#93c5fd; font-weight:600;">50 tasks needed to unlock</span>
+          <button id="btnClaimWatch" type="button" class="btn btn-blue btn-sm" data-action="claimWatch">Claim Free Watch</button>
+        </div>
+      </div>
+
+      <!-- Save UPI Card -->
+      <div class="card">
+        <div class="card-title">
+          <span>Save / Update Your UPI ID</span>
+          <span style="font-size:11px; color:var(--primary);">For Sell & Withdrawals</span>
+        </div>
+        <div style="display:flex; gap:8px;">
+          <input id="inpSaveUpi" class="input" type="text" placeholder="yourname@okicici / phone@ybl" />
+          <button type="button" class="btn btn-primary" data-action="saveUpi" style="width:auto; padding:0 16px;">Save</button>
+        </div>
+      </div>
+
+      <!-- Active 5-Min Auto Return Plans -->
+      <div class="card">
+        <div class="card-title">
+          <span>Auto 5-Minute Return Plans</span>
+          <span style="font-size:12px; color:#34d399; font-weight:800;">5m Auto Credit</span>
+        </div>
+        <div id="activeDripsList">
+          <p style="font-size:12px; color:var(--muted);">No active drip plans yet. Buy a package & once approved by Admin, installments auto-credit every 5 minutes.</p>
+        </div>
+      </div>
+
+      <!-- Recent History Preview -->
+      <div class="card">
+        <div class="card-title">
+          <span>Recent Activity</span>
+          <button type="button" class="btn btn-outline btn-sm" data-action="goHistory">View All</button>
+        </div>
+        <div id="homeRecentTx"></div>
+      </div>
+    </section>
+
+    <!-- BUY TAB -->
+    <section id="viewBuy" class="hidden">
+      <div class="ticker-bar">
+        <div><span class="pulse-dot"></span><strong>Live Dynamic Buy Rates (+5.52%)</strong></div>
+        <div style="display:flex; align-items:center; gap:6px;">
+          <span style="color:var(--muted);">Shift: <strong id="rateCountdown" style="color:#fff;">15s</strong></span>
+          <button type="button" class="btn btn-outline btn-sm" data-action="refreshRates" style="padding:4px 8px;">↻</button>
+        </div>
+      </div>
+      <div id="buyPackagesGrid" class="pkg-grid"></div>
+    </section>
+
+    <!-- SELL TAB -->
+    <section id="viewSell" class="hidden">
+      <div class="ticker-bar">
+        <div><span class="pulse-dot"></span><strong>5 Low-to-High Sell Options</strong></div>
+        <span style="color:var(--muted);">Shift: <strong id="sellRateCountdown" style="color:#fff;">15s</strong></span>
+      </div>
+
+      <div id="sellLockedWarning" class="card hidden" style="border-color:#7f1d1d; background:rgba(127, 29, 29, 0.22);">
+        <div class="card-title" style="color:#fca5a5; margin-bottom:4px;">Buy Required Before Selling</div>
+        <p style="font-size:12px; color:#fecaca; margin-bottom:10px;">
+          Bina Buy kiye ya eligible balance ke Sell orders allowed nahi hain. Pehle <strong>Buy</strong> section se package lein.
+        </p>
+        <button type="button" class="btn btn-primary btn-sm" data-action="goBuy">Go to Buy Section</button>
+      </div>
+
+      <div class="card" style="text-align:center;">
+        <p style="font-size:12px; color:var(--muted);">SELECTED SELL PAYOUT (LOW TO HIGH)</p>
+        <div style="font-size:38px; font-weight:900; color:var(--primary); margin:6px 0;">
+          ₹<span id="liveSellRate">105</span>
+        </div>
+        <p style="font-size:11px; color:var(--muted);">Tap any of the 5 amounts below (Low → High):</p>
+        <div id="sellTiersGrid" class="sell-tiers-grid"></div>
+
+        <div class="field" style="text-align:left;">
+          <label>Confirm Your Receiving UPI ID</label>
+          <input id="inpSellUpi" class="input" type="text" placeholder="Enter your UPI ID" />
+        </div>
+        <button id="btnSubmitSell" type="button" class="btn btn-warn" data-action="submitSell">Sell Now & Lock ₹<span id="btnSellAmtText">105</span></button>
+      </div>
+    </section>
+
+    <!-- WITHDRAW TAB -->
+    <section id="viewWithdraw" class="hidden">
+      <div class="card">
+        <div class="card-title">
+          <span>Withdraw to Bank / UPI</span>
+          <span class="badge b-approved">Min ₹200</span>
+        </div>
+        <p style="font-size:12px; color:var(--muted); margin-bottom:12px;">
+          Available Balance: <strong style="color:#fff;">₹<span id="wdAvailBal">0.00</span></strong> • Minimum withdrawal is <strong>₹200</strong>.
+        </p>
+        <div class="field">
+          <label>Withdrawal Amount (Min ₹200)</label>
+          <input id="inpWdAmount" class="input" type="number" min="200" placeholder="Enter amount (e.g. 200)" />
+        </div>
+        <div class="field">
+          <label>Payout UPI ID</label>
+          <input id="inpWdUpi" class="input" type="text" placeholder="yourname@upi" />
+        </div>
+        <button type="button" class="btn btn-primary" data-action="submitWithdraw">Request Withdrawal</button>
+      </div>
+    </section>
+
+    <!-- HISTORY TAB -->
+    <section id="viewHistory" class="hidden">
+      <div class="card">
+        <div class="card-title"><span>Complete Transaction & 5m Drip History</span></div>
+        <div id="fullHistoryList"></div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Bottom Navigation -->
+  <nav id="bottomNav" class="bottom-nav hidden">
+    <button type="button" class="nav-btn active" data-action="tab" data-tab="Home">🏠<span>Home</span></button>
+    <button type="button" class="nav-btn" data-action="tab" data-tab="Buy">🛒<span>Buy</span></button>
+    <button type="button" class="nav-btn" data-action="tab" data-tab="Sell">💸<span>Sell</span></button>
+    <button type="button" class="nav-btn" data-action="tab" data-tab="Withdraw">🏦<span>Withdraw</span></button>
+    <button type="button" class="nav-btn" data-action="tab" data-tab="History">📜<span>History</span></button>
+  </nav>
+
+  <!-- BUY PAYMENT MODAL -->
+  <div id="buyModal" class="modal-backdrop hidden">
+    <div class="modal-box">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+        <h3 style="font-size:17px;">Pay ₹<span id="modalPayAmt">100</span> via UPI</h3>
+        <button type="button" class="btn btn-outline btn-sm" data-action="closeBuyModal">✕</button>
+      </div>
+      <p style="font-size:12px; color:#34d399; font-weight:700;">
+        Total Return: ₹<span id="modalReturnAmt">105.52</span> (Auto-credited in 5-min installments after Admin approval)
+      </p>
+
+      <div class="qr-wrap">
+        <img id="modalQrImg" src="" alt="Admin Payment QR" />
+      </div>
+
+      <div style="text-align:center; font-size:12px; margin-bottom:8px;">
+        <span style="color:var(--muted);">Admin UPI ID:</span>
+        <strong id="modalAdminUpi" style="color:#fff;">mauryaaaryan51@okicici</strong>
+        <button type="button" class="btn btn-outline btn-sm" data-action="copyUpi" style="margin-left:6px;">Copy</button>
+      </div>
+
+      <div class="upi-apps">
+        <a id="linkPhonePe" href="#" class="upi-app-btn" style="border-color:#6d28d9; color:#c4b5fd;">PhonePe</a>
+        <a id="linkPaytm" href="#" class="upi-app-btn" style="border-color:#0284c7; color:#7dd3fc;">Paytm</a>
+        <a id="linkGPay" href="#" class="upi-app-btn" style="border-color:#059669; color:#6ee7b7;">GPay / UPI</a>
+      </div>
+
+      <div class="field">
+        <label>Enter 12-Digit UPI UTR / Reference Number</label>
+        <input id="inpBuyUtr" class="input" type="text" maxlength="20" placeholder="e.g. 435012984512" />
+      </div>
+      <button type="button" class="btn btn-primary" data-action="confirmBuyOrder">Submit Payment & UTR</button>
+      <button type="button" class="btn btn-outline" data-action="cancelBuyOrder" style="margin-top:8px;">Cancel / Report Payment Failed</button>
+    </div>
+  </div>
+
+  <!-- ADMIN MODAL -->
+  <div id="adminModal" class="modal-backdrop hidden">
+    <div class="modal-box" style="max-width:480px;">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
+        <h3 style="font-size:17px;">Admin Control Panel</h3>
+        <button type="button" class="btn btn-outline btn-sm" data-action="closeAdmin">Close</button>
+      </div>
+
+      <div id="adminLoginGate">
+        <div class="field">
+          <label>Enter Admin Security Key</label>
+          <input id="inpAdminKey" class="input" type="password" placeholder="Enter Admin Key" />
+        </div>
+        <button type="button" class="btn btn-primary" data-action="unlockAdmin">Unlock Admin Panel</button>
+      </div>
+
+      <div id="adminDashboard" class="hidden">
+        <div class="tabs-row">
+          <button type="button" class="tab-pill active" data-action="admTab" data-admtab="Orders">Orders & Watch</button>
+          <button type="button" class="tab-pill" data-action="admTab" data-admtab="Users">All Users</button>
+          <button type="button" class="tab-pill" data-action="admTab" data-admtab="Settings">QR, 5m, TG & Cloud</button>
+        </div>
+
+        <div id="admTabOrders">
+          <div id="adminWatchClaimsList" style="margin-bottom:10px;"></div>
+          <div id="adminOrdersList"></div>
+        </div>
+        <div id="admTabUsers" class="hidden"><div id="adminUsersList"></div></div>
+
+        <div id="admTabSettings" class="hidden">
+          <div class="field">
+            <label>Admin Receiver UPI ID</label>
+            <input id="admUpiInput" class="input" type="text" placeholder="mauryaaaryan51@okicici" />
+          </div>
+
+          <div class="field">
+            <label>Upload Custom QR Code Image (Gallery / PC)</label>
+            <input id="admQrFileInput" class="input" type="file" accept="image/*" style="padding:8px;" />
+            <div style="display:flex; align-items:center; gap:10px; margin-top:8px;">
+              <img id="admQrPreview" src="" alt="QR Preview" style="width:74px; height:74px; background:#fff; padding:4px; border-radius:8px; object-fit:contain;" />
+              <button type="button" class="btn btn-outline btn-sm" data-action="resetQr">Use Auto UPI QR</button>
+            </div>
+          </div>
+
+          <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
+            <div class="field">
+              <label>Drip Interval (Minutes)</label>
+              <input id="admDripMins" class="input" type="number" min="1" value="5" />
+            </div>
+            <div class="field">
+              <label>Total Installments</label>
+              <input id="admDripSteps" class="input" type="number" min="1" value="10" />
+            </div>
+          </div>
+
+          <div class="field">
+            <label>Telegram Bot Token (Register, Buy, Sell, Withdraw, Watch & Fail)</label>
+            <input id="admTgToken" class="input" type="text" placeholder="123456789:AAH..." />
+          </div>
+          <div class="field">
+            <label>Telegram Chat ID</label>
+            <input id="admTgChatId" class="input" type="text" placeholder="e.g. 8277903222" />
+          </div>
+
+          <div class="field">
+            <label>Firebase Realtime Database URL (Multi-Device Cloud Save)</label>
+            <input id="admFirebaseUrl" class="input" type="text" placeholder="https://p2p-wallet-b603b-default-rtdb.firebaseio.com" />
+          </div>
+
+          <div style="display:flex; gap:8px; margin-bottom:12px;">
+            <button type="button" class="btn btn-primary" data-action="saveSettings">Save All Settings</button>
+            <button type="button" class="btn btn-blue" data-action="testTg" style="width:auto;">Test Bot</button>
+          </div>
+
+          <div style="border-top:1px solid var(--border); padding-top:12px;">
+            <label style="display:block; font-size:12px; color:var(--muted); margin-bottom:6px; font-weight:600;">Permanent File Backup & Restore</label>
+            <div style="display:flex; gap:8px;">
+              <button type="button" class="btn btn-outline btn-sm" data-action="exportBackup" style="flex:1;">⬇ Download (.json)</button>
+              <label class="btn btn-outline btn-sm" style="flex:1; cursor:pointer; text-align:center;">
+                ⬆ Restore (.json)
+                <input id="inpImportBackup" type="file" accept=".json" class="hidden" />
+              </label>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      const STORAGE_KEY = "payp2p_india_complete_v6";
+      const IDB_NAME = "PayP2PCompleteDB";
+      const IDB_STORE = "kv_store";
+      const ADMIN_PASS = "84709";
+      const WATCH_TASK_GOAL = 50;
+
+      const defaultState = {
+        users: [],
+        orders: [],
+        drips: [],
+        transactions: [],
+        watchClaims: [],
+        settings: {
+          adminUpi: "mauryaaaryan51@okicici",
+          customQrDataUrl: "",
+          dripMinutes: 5,
+          dripInstallments: 10,
+          tgBotToken: "",
+          tgChatId: "",
+          firebaseDbUrl: ""
+        },
+        sessionPhone: null,
+        updatedAt: 0
+      };
+
+      let db = loadInitialSync();
+      let authMode = "REGISTER";
+      let activeTab = "Home";
+      let selectedBuyPkg = null;
+      let rateTimerSec = 15;
+      let currentBuyPackages = [];
+      let currentSellTiers = [80, 95, 105, 122, 145];
+      let currentSellRate = 105;
+
+      const BUY_POOLS = [
+        [100, 120, 122, 215, 308, 455, 512, 1025, 1218],
+        [105, 122, 148, 200, 325, 450, 540, 1000, 1245],
+        [100, 118, 125, 230, 300, 472, 500, 1060, 1200]
+      ];
+      const SELL_TIER_POOLS = [
+        [80, 95, 105, 122, 145],
+        [85, 100, 112, 128, 150],
+        [78, 92, 105, 120, 138]
+      ];
+      let poolIndex = 0;
+
+      function generateOfflineQrDataUrl(text) {
+        const c = document.createElement("canvas");
+        c.width = 210;
+        c.height = 210;
+        const ctx = c.getContext("2d");
+        ctx.fillStyle = "#ffffff";
+        ctx.fillRect(0, 0, 210, 210);
+        let h = 2166136261;
+        for (let i = 0; i < text.length; i++) {
+          h ^= text.charCodeAt(i);
+          h = Math.imul(h, 16777619);
+        }
+        const cells = 21;
+        const pad = 16;
+        const cellSize = Math.floor((210 - pad * 2) / cells);
+        ctx.fillStyle = "#0f172a";
+
+        const drawFinder = (gx, gy) => {
+          for (let r = 0; r < 7; r++) {
+            for (let col = 0; col < 7; col++) {
+              const border = r === 0 || r === 6 || col === 0 || col === 6;
+              const center = r >= 2 && r <= 4 && col >= 2 && col <= 4;
+              if (border || center) {
+                ctx.fillRect(pad + (gx + col) * cellSize, pad + (gy + r) * cellSize, cellSize, cellSize);
+              }
+            }
+          }
+        };
+        drawFinder(0, 0);
+        drawFinder(cells - 7, 0);
+        drawFinder(0, cells - 7);
+
+        for (let r = 0; r < cells; r++) {
+          for (let col = 0; col < cells; col++) {
+            const inFinder = (r < 8 && col < 8) || (r < 8 && col >= cells - 8) || (r >= cells - 8 && col < 8);
+            if (inFinder) continue;
+            h ^= (r * 131 + col * 17 + text.charCodeAt(col % text.length));
+            h = Math.imul(h, 16777619);
+            if ((h >>> 0) % 3 === 0) {
+              ctx.fillRect(pad + col * cellSize, pad + r * cellSize, cellSize, cellSize);
+            }
+          }
+        }
+        return c.toDataURL("image/png");
+      }
+
+      function mergeWithDefaults(parsed) {
+        if (!parsed || typeof parsed !== "object") return JSON.parse(JSON.stringify(defaultState));
+        return Object.assign({}, defaultState, parsed, {
+          users: Array.isArray(parsed.users) ? parsed.users : [],
+          orders: Array.isArray(parsed.orders) ? parsed.orders : [],
+          drips: Array.isArray(parsed.drips) ? parsed.drips : [],
+          transactions: Array.isArray(parsed.transactions) ? parsed.transactions : [],
+          watchClaims: Array.isArray(parsed.watchClaims) ? parsed.watchClaims : [],
+          settings: Object.assign({}, defaultState.settings, parsed.settings || {})
+        });
+      }
+
+      // Non-destructive merge so existing users/orders are never wiped out
+      function mergeStatesPreservingRecords(localObj, remoteObj) {
+        const a = mergeWithDefaults(localObj);
+        const b = mergeWithDefaults(remoteObj);
+        const merged = mergeWithDefaults(
+          (b.updatedAt || 0) >= (a.updatedAt || 0) ? b : a
+        );
+
+        const byKey = (arrA, arrB, keyFn) => {
+          const map = new Map();
+          arrA.forEach(item => map.set(keyFn(item), item));
+          arrB.forEach(item => {
+            const k = keyFn(item);
+            if (!map.has(k)) {
+              map.set(k, item);
+            } else {
+              const prev = map.get(k);
+              if ((item.updatedAt || 0) >= (prev.updatedAt || 0)) {
+                map.set(k, Object.assign({}, prev, item));
+              }
+            }
+          });
+          return Array.from(map.values());
+        };
+
+        merged.users = byKey(a.users, b.users, u => u.phone);
+        merged.orders = byKey(a.orders, b.orders, o => o.id);
+        merged.drips = byKey(a.drips, b.drips, d => d.id);
+        merged.transactions = byKey(a.transactions, b.transactions, t => t.id);
+        merged.watchClaims = byKey(a.watchClaims, b.watchClaims, w => w.id);
+        merged.settings = Object.assign({}, a.settings, b.settings);
+        if ((b.settings && b.settings.customQrDataUrl) && !(a.settings && a.settings.customQrDataUrl)) {
+          merged.settings.customQrDataUrl = b.settings.customQrDataUrl;
+        }
+        return merged;
+      }
+
+      function loadInitialSync() {
+        let fromLs = null;
+        let fromWn = null;
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (raw) fromLs = JSON.parse(raw);
+        } catch (e) {}
+        try {
+          if (window.name && window.name.startsWith("PAYP2P_BAK:")) {
+            fromWn = JSON.parse(window.name.slice(11));
+          }
+        } catch (e) {}
+        if (fromLs && fromWn) return mergeStatesPreservingRecords(fromLs, fromWn);
+        return mergeWithDefaults(fromLs || fromWn);
+      }
+
+      function openIDB() {
+        return new Promise((resolve, reject) => {
+          if (!window.indexedDB) return reject("No IDB");
+          const req = indexedDB.open(IDB_NAME, 1);
+          req.onupgradeneeded = () => {
+            if (!req.result.objectStoreNames.contains(IDB_STORE)) {
+              req.result.createObjectStore(IDB_STORE);
+            }
+          };
+          req.onsuccess = () => resolve(req.result);
+          req.onerror = () => reject(req.error);
+        });
+      }
+
+      async function restoreFromIDBAndCloud() {
+        try {
+          const idb = await openIDB();
+          const tx = idb.transaction(IDB_STORE, "readonly");
+          const getReq = tx.objectStore(IDB_STORE).get(STORAGE_KEY);
+          getReq.onsuccess = async () => {
+            if (getReq.result) {
+              const keepSession = db.sessionPhone;
+              db = mergeStatesPreservingRecords(db, getReq.result);
+              if (keepSession) db.sessionPhone = keepSession;
+              saveDB(false);
+              renderApp();
+            }
+            await pullFromFirebaseCloud();
+          };
+        } catch (e) {
+          await pullFromFirebaseCloud();
+        }
+      }
+
+      function saveDB(pushCloud = true) {
+        db.updatedAt = Date.now();
+        const serialized = JSON.stringify(db);
+        try { localStorage.setItem(STORAGE_KEY, serialized); } catch (e) {}
+        try { window.name = "PAYP2P_BAK:" + serialized; } catch (e) {}
+        openIDB().then(idb => {
+          const tx = idb.transaction(IDB_STORE, "readwrite");
+          tx.objectStore(IDB_STORE).put(JSON.parse(serialized), STORAGE_KEY);
+        }).catch(() => {});
+
+        if (pushCloud) pushToFirebaseCloud();
+      }
+
+      async function pushToFirebaseCloud() {
+        const baseUrl = (db.settings.firebaseDbUrl || "").trim().replace(/\/+$/, "");
+        if (!baseUrl || !baseUrl.startsWith("https://")) return;
+        const badge = document.getElementById("storageStatusBadge");
+        try {
+          const getRes = await fetch(`${baseUrl}/payp2p_state.json`);
+          let combined = Object.assign({}, db, { sessionPhone: null });
+          if (getRes.ok) {
+            const existing = await getRes.json();
+            if (existing) {
+              combined = mergeStatesPreservingRecords(existing, combined);
+            }
+          }
+          await fetch(`${baseUrl}/payp2p_state.json`, {
+            method: "PUT",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(combined)
+          });
+          if (badge) badge.textContent = "Cloud Saved";
+        } catch (e) {
+          if (badge) badge.textContent = "Local Saved";
+        }
+      }
+
+      async function pullFromFirebaseCloud() {
+        const baseUrl = (db.settings.firebaseDbUrl || "").trim().replace(/\/+$/, "");
+        if (!baseUrl || !baseUrl.startsWith("https://")) return;
+        const badge = document.getElementById("storageStatusBadge");
+        try {
+          const res = await fetch(`${baseUrl}/payp2p_state.json`);
+          if (!res.ok) return;
+          const remote = await res.json();
+          if (remote) {
+            const keepSession = db.sessionPhone;
+            const beforeCount = db.users.length + db.orders.length;
+            db = mergeStatesPreservingRecords(db, remote);
+            db.sessionPhone = keepSession;
+            try { localStorage.setItem(STORAGE_KEY, JSON.stringify(db)); } catch (e) {}
+            renderApp();
+            if (!document.getElementById("adminDashboard").classList.contains("hidden")) {
+              renderAdminLists();
+            }
+            if (db.users.length + db.orders.length > beforeCount) {
+              showToast("Synced new cloud records");
+            }
+          }
+          if (badge) badge.textContent = "Cloud Live";
+        } catch (e) {}
+      }
+
+      function showToast(msg) {
+        const el = document.getElementById("toast");
+        el.textContent = msg;
+        el.classList.remove("hidden");
+        clearTimeout(el._t);
+        el._t = setTimeout(() => el.classList.add("hidden"), 3000);
+      }
+
+      function nowStr() {
+        return new Date().toLocaleString("en-IN", { day: "2-digit", month: "short", hour: "2-digit", minute: "2-digit" });
+      }
+
+      function getCurrentUser() {
+        if (!db.sessionPhone) return null;
+        return db.users.find(u => u.phone === db.sessionPhone) || null;
+      }
+
+      function getUserCompletedTasks(phone) {
+        const approvedOrders = db.orders.filter(o => o.userPhone === phone && o.status === "APPROVED").length;
+        const dripCredits = db.transactions.filter(t => t.userPhone === phone && t.title.indexOf("Auto 5m Credit") === 0).length;
+        return Math.min(WATCH_TASK_GOAL, approvedOrders + dripCredits);
+      }
+
+      function hasUserBoughtOrEligible(user) {
+        if (!user) return false;
+        const hasApprovedBuy = db.orders.some(o => o.userPhone === user.phone && o.type === "BUY" && o.status === "APPROVED");
+        const hasDrip = db.drips.some(d => d.userPhone === user.phone);
+        return (hasApprovedBuy || hasDrip) && user.balance > 0;
+      }
+
+      async function sendTelegramAlert(text) {
+        const token = (db.settings.tgBotToken || "").trim();
+        const chatId = (db.settings.tgChatId || "").trim();
+        if (!token || !chatId) return;
+        try {
+          await fetch(`https://api.telegram.org/bot${encodeURIComponent(token)}/sendMessage`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ chat_id: chatId, text: text, parse_mode: "HTML" })
+          });
+        } catch (err) {}
+      }
+
+      // Dynamic Buy & 5 Low-to-High Sell Tiers
+      function rotateDynamicRates() {
+        const baseList = BUY_POOLS[poolIndex % BUY_POOLS.length];
+        currentSellTiers = SELL_TIER_POOLS[poolIndex % SELL_TIER_POOLS.length].slice().sort((a, b) => a - b);
+        poolIndex++;
+
+        currentBuyPackages = baseList.map(amt => {
+          const profit = +(amt * 0.0552).toFixed(2);
+          const total = +(amt + profit).toFixed(2);
+          return { amount: amt, profit, total };
+        });
+
+        if (!currentSellTiers.includes(currentSellRate)) {
+          currentSellRate = currentSellTiers[2] || currentSellTiers[0];
+        }
+        renderBuyPackages();
+        renderSellTiers();
+      }
+
+      function renderBuyPackages() {
+        const grid = document.getElementById("buyPackagesGrid");
+        if (!grid) return;
+        grid.innerHTML = currentBuyPackages.map((pkg, idx) => `
+          <div class="pkg-card">
+            <div>
+              <div class="pkg-amt">₹${pkg.amount}</div>
+              <div class="pkg-profit">+₹${pkg.profit.toFixed(2)} (5.52%)</div>
+              <div class="pkg-total">Return: ₹${pkg.total.toFixed(2)} (5m Auto)</div>
+            </div>
+            <button type="button" class="btn btn-primary btn-sm" data-action="openBuyPkg" data-pkg-idx="${idx}" style="width:100%;">Buy Now</button>
+          </div>
+        `).join("");
+      }
+
+      function renderSellTiers() {
+        const grid = document.getElementById("sellTiersGrid");
+        const labels = ["LOW", "LOW-MID", "MID", "MID-HIGH", "HIGH"];
+        if (grid) {
+          grid.innerHTML = currentSellTiers.map((val, idx) => `
+            <button type="button" class="sell-tier-btn ${val === currentSellRate ? "selected" : ""}" data-action="selectSellTier" data-sell-val="${val}">
+              <span class="sell-tier-tag">${labels[idx] || "TIER"}</span>
+              <span class="sell-tier-val">₹${val}</span>
+            </button>
+          `).join("");
+        }
+        document.getElementById("liveSellRate").textContent = currentSellRate;
+        document.getElementById("btnSellAmtText").textContent = currentSellRate;
+      }
+
+      // 5-Minute Auto Drip Engine
+      function processAutoDrips() {
+        const now = Date.now();
+        let updated = false;
+
+        db.drips.forEach(drip => {
+          while (drip.paidSteps < drip.totalSteps && now >= drip.nextAt) {
+            drip.paidSteps += 1;
+            const user = db.users.find(u => u.phone === drip.userPhone);
+            if (user) {
+              const credit = (drip.paidSteps === drip.totalSteps)
+                ? +(drip.totalReturn - drip.perStep * (drip.totalSteps - 1)).toFixed(2)
+                : drip.perStep;
+              user.balance = +(user.balance + credit).toFixed(2);
+              user.updatedAt = Date.now();
+              db.transactions.unshift({
+                id: "TX" + Date.now() + Math.random().toString(36).slice(2, 5),
+                userPhone: user.phone,
+                title: `Auto 5m Credit (${drip.paidSteps}/${drip.totalSteps})`,
+                amount: credit,
+                sign: "+",
+                status: "APPROVED",
+                time: nowStr()
+              });
+            }
+            drip.nextAt += drip.intervalMs;
+            updated = true;
+          }
+        });
+
+        if (updated) {
+          saveDB();
+          renderApp();
+        }
+      }
+
+      function getQrImageSrc(amount) {
+        if (db.settings.customQrDataUrl) return db.settings.customQrDataUrl;
+        const upi = (db.settings.adminUpi || "mauryaaaryan51@okicici").replace(/^[•\s]+/, "").trim();
+        const upiUrl = `upi://pay?pa=${encodeURIComponent(upi)}&pn=PayP2P&am=${amount}&cu=INR`;
+        return generateOfflineQrDataUrl(upiUrl);
+      }
+
+      function openBuyModal(pkg) {
+        selectedBuyPkg = pkg;
+        const adminUpi = (db.settings.adminUpi || "mauryaaaryan51@okicici").replace(/^[•\s]+/, "").trim();
+        document.getElementById("modalPayAmt").textContent = pkg.amount;
+        document.getElementById("modalReturnAmt").textContent = pkg.total.toFixed(2);
+        document.getElementById("modalAdminUpi").textContent = adminUpi;
+        document.getElementById("modalQrImg").src = getQrImageSrc(pkg.amount);
+        document.getElementById("inpBuyUtr").value = "";
+
+        const upiUri = `upi://pay?pa=${encodeURIComponent(adminUpi)}&pn=PayP2P&am=${pkg.amount}&cu=INR`;
+        document.getElementById("linkPhonePe").href = upiUri;
+        document.getElementById("linkPaytm").href = upiUri;
+        document.getElementById("linkGPay").href = upiUri;
+
+        document.getElementById("buyModal").classList.remove("hidden");
+      }
+
+      function loadAdminSettingsFields() {
+        document.getElementById("admUpiInput").value = (db.settings.adminUpi || "mauryaaaryan51@okicici").replace(/^[•\s]+/, "").trim();
+        document.getElementById("admDripMins").value = db.settings.dripMinutes || 5;
+        document.getElementById("admDripSteps").value = db.settings.dripInstallments || 10;
+        document.getElementById("admTgToken").value = db.settings.tgBotToken || "";
+        document.getElementById("admTgChatId").value = db.settings.tgChatId || "";
+        document.getElementById("admFirebaseUrl").value = db.settings.firebaseDbUrl || "";
+        document.getElementById("admQrPreview").src = getQrImageSrc(100);
+      }
+
+      function handleAdminDecision(orderId, decision) {
+        const order = db.orders.find(o => o.id === orderId);
+        if (!order || order.status !== "PENDING") return;
+        const user = db.users.find(u => u.phone === order.userPhone);
+        const tx = db.transactions.find(t => t.id === order.id);
+
+        if (decision === "APPROVE") {
+          order.status = "APPROVED";
+          order.updatedAt = Date.now();
+          if (tx) tx.status = "APPROVED";
+
+          if (order.type === "BUY") {
+            const steps = db.settings.dripInstallments || 10;
+            const intervalMs = (db.settings.dripMinutes || 5) * 60 * 1000;
+            const perStep = +(order.returnAmt / steps).toFixed(2);
+            db.drips.unshift({
+              id: "DRIP" + Date.now(),
+              userPhone: order.userPhone,
+              orderId: order.id,
+              principal: order.amount,
+              totalReturn: order.returnAmt,
+              perStep: perStep,
+              totalSteps: steps,
+              paidSteps: 0,
+              intervalMs: intervalMs,
+              nextAt: Date.now() + intervalMs
+            });
+            sendTelegramAlert(`✅ <b>BUY APPROVED (5m AUTO DRIP STARTED)</b>\n👤 User: ${order.userName} (${order.userPhone})\n💰 Paid: ₹${order.amount} → Return: ₹${order.returnAmt}\n⏱ ₹${perStep} every ${db.settings.dripMinutes} mins (${steps}x)`);
+          } else if (order.type === "SELL") {
+            if (user) {
+              user.balance = +(user.balance + order.amount).toFixed(2);
+              user.updatedAt = Date.now();
+            }
+            sendTelegramAlert(`✅ <b>SELL APPROVED (+₹${order.amount})</b>\n👤 User: ${order.userName} (${order.userPhone})\n🏦 UPI: ${order.upi}`);
+          } else if (order.type === "WITHDRAW") {
+            sendTelegramAlert(`✅ <b>WITHDRAWAL PAID (₹${order.amount})</b>\n👤 User: ${order.userName} (${order.userPhone})\n🏦 Paid To: ${order.upi}`);
+          }
+          showToast("Order Approved!");
+        } else {
+          order.status = "REJECTED";
+          order.updatedAt = Date.now();
+          if (tx) {
+            tx.status = "REJECTED";
+            tx.title += " [FAILED / REJECTED]";
+          }
+          if (order.type === "WITHDRAW" && user) {
+            user.balance = +(user.balance + order.amount).toFixed(2);
+            user.updatedAt = Date.now();
+          }
+          sendTelegramAlert(`❌ <b>ORDER FAILED / REJECTED BY ADMIN</b>\n📌 Type: ${order.type}\n👤 User: ${order.userName} (${order.userPhone})\n💰 Amount: ₹${order.amount}\n🧾 UTR/Ref: ${order.utr}\n🏦 UPI: ${order.upi}`);
+          showToast("Order Failed/Rejected & Bot Notified!");
+        }
+
+        saveDB();
+        renderAdminLists();
+        renderApp();
+      }
+
+      function renderAdminLists() {
+        const watchBox = document.getElementById("adminWatchClaimsList");
+        if (db.watchClaims.length === 0) {
+          watchBox.innerHTML = "";
+        } else {
+          watchBox.innerHTML = db.watchClaims.map(w => `
+            <div class="drip-item" style="border-color:#2563eb;">
+              <div class="drip-top">
+                <span>⌚ FREE SMART WATCH CLAIM</span>
+                <span class="badge b-approved">${w.status}</span>
+              </div>
+              <div style="font-size:11px; color:var(--muted);">
+                User: <strong>${w.userName}</strong> (${w.userPhone}) • UPI: <strong>${w.upi}</strong> • ${w.time}
+              </div>
+            </div>
+          `).join("");
+        }
+
+        const ordersBox = document.getElementById("adminOrdersList");
+        if (db.orders.length === 0) {
+          ordersBox.innerHTML = `<p style="font-size:12px; color:var(--muted);">No Buy, Sell, or Withdrawal orders yet.</p>`;
+        } else {
+          ordersBox.innerHTML = db.orders.map(o => `
+            <div class="drip-item">
+              <div class="drip-top">
+                <span>${o.type} • ₹${o.amount} ${o.type === "BUY" ? `(→ ₹${o.returnAmt})` : ""}</span>
+                <span class="badge b-${o.status.toLowerCase()}">${o.status}</span>
+              </div>
+              <div style="font-size:11px; color:var(--muted); line-height:1.5;">
+                User: <strong>${o.userName}</strong> (${o.userPhone})<br/>
+                UPI: <strong>${o.upi}</strong> • UTR: <strong>${o.utr}</strong> • ${o.time}
+              </div>
+              ${o.status === "PENDING" ? `
+                <div style="display:flex; gap:8px; margin-top:8px;">
+                  <button type="button" class="btn btn-primary btn-sm" data-action="admApprove" data-order-id="${o.id}">Approve</button>
+                  <button type="button" class="btn btn-danger btn-sm" data-action="admReject" data-order-id="${o.id}">Fail / Reject</button>
+                </div>
+              ` : ""}
+            </div>
+          `).join("");
+        }
+
+        const usersBox = document.getElementById("adminUsersList");
+        if (db.users.length === 0) {
+          usersBox.innerHTML = `<p style="font-size:12px; color:var(--muted);">No registered users yet.</p>`;
+        } else {
+          usersBox.innerHTML = db.users.map(u => {
+            const tCount = getUserCompletedTasks(u.phone);
+            return `
+              <div class="drip-item">
+                <div class="drip-top">
+                  <span>${u.name} (${u.phone})</span>
+                  <span style="color:#34d399;">₹${Number(u.balance || 0).toFixed(2)}</span>
+                </div>
+                <div style="font-size:11px; color:var(--muted);">
+                  UPI: <strong>${u.upi || "Not set"}</strong> • Tasks: <strong>${tCount}/50</strong> • Joined: ${u.createdAt}
+                </div>
+              </div>
+            `;
+          }).join("");
+        }
+      }
+
+      function renderApp() {
+        const user = getCurrentUser();
+        const isLogged = !!user;
+
+        document.getElementById("authScreen").classList.toggle("hidden", isLogged);
+        document.getElementById("appScreen").classList.toggle("hidden", !isLogged);
+        document.getElementById("bottomNav").classList.toggle("hidden", !isLogged);
+        document.getElementById("btnLogout").classList.toggle("hidden", !isLogged);
+
+        if (!user) return;
+
+        document.getElementById("userGreeting").textContent = `${user.name} (${user.phone})`;
+        document.getElementById("walletBalance").textContent = Number(user.balance || 0).toFixed(2);
+        document.getElementById("wdAvailBal").textContent = Number(user.balance || 0).toFixed(2);
+        document.getElementById("savedUpiDisplay").textContent = user.upi || "Not Set";
+
+        // 50 Tasks = 1 Free Smart Watch UI
+        const tasksDone = getUserCompletedTasks(user.phone);
+        const watchPct = Math.min(100, Math.round((tasksDone / WATCH_TASK_GOAL) * 100));
+        const alreadyClaimed = db.watchClaims.some(w => w.userPhone === user.phone);
+        document.getElementById("heroTaskBadge").textContent = `${tasksDone} / ${WATCH_TASK_GOAL} Tasks`;
+        document.getElementById("watchTaskCountText").textContent = `${tasksDone} / ${WATCH_TASK_GOAL}`;
+        document.getElementById("watchProgressBar").style.width = `${watchPct}%`;
+
+        const claimBtn = document.getElementById("btnClaimWatch");
+        const statusNote = document.getElementById("watchStatusNote");
+        if (alreadyClaimed) {
+          claimBtn.textContent = "Watch Claimed ✓";
+          claimBtn.disabled = true;
+          statusNote.textContent = "Smart Watch reward request submitted!";
+        } else if (tasksDone >= WATCH_TASK_GOAL) {
+          claimBtn.textContent = "Claim Free Watch";
+          claimBtn.disabled = false;
+          statusNote.textContent = "50/50 Tasks complete! Claim your Smart Watch now.";
+        } else {
+          claimBtn.textContent = `${WATCH_TASK_GOAL - tasksDone} Left`;
+          claimBtn.disabled = false;
+          statusNote.textContent = `${WATCH_TASK_GOAL - tasksDone} more tasks needed for Free Smart Watch`;
+        }
+
+        // Sell Eligibility Guard (Bina Buy/balance ke Sell block)
+        const eligibleToSell = hasUserBoughtOrEligible(user);
+        document.getElementById("sellLockedWarning").classList.toggle("hidden", eligibleToSell);
+        const sellBtn = document.getElementById("btnSubmitSell");
+        sellBtn.disabled = !eligibleToSell;
+        sellBtn.style.opacity = eligibleToSell ? "1" : "0.5";
+
+        if (!document.getElementById("inpSaveUpi").value && user.upi) {
+          document.getElementById("inpSaveUpi").value = user.upi;
+        }
+        if (!document.getElementById("inpSellUpi").value && user.upi) {
+          document.getElementById("inpSellUpi").value = user.upi;
+        }
+        if (!document.getElementById("inpWdUpi").value && user.upi) {
+          document.getElementById("inpWdUpi").value = user.upi;
+        }
+
+        const userDrips = db.drips.filter(d => d.userPhone === user.phone);
+        const dripsBox = document.getElementById("activeDripsList");
+        if (userDrips.length === 0) {
+          dripsBox.innerHTML = `<p style="font-size:12px; color:var(--muted);">No active drip plans yet. Buy a package & once approved by Admin, installments auto-credit every ${db.settings.dripMinutes} mins.</p>`;
+        } else {
+          dripsBox.innerHTML = userDrips.map(d => {
+            const pct = Math.min(100, Math.round((d.paidSteps / d.totalSteps) * 100));
+            const done = d.paidSteps >= d.totalSteps;
+            const remMs = Math.max(0, d.nextAt - Date.now());
+            const mins = String(Math.floor(remMs / 60000)).padStart(2, "0");
+            const secs = String(Math.floor((remMs % 60000) / 1000)).padStart(2, "0");
+            return `
+              <div class="drip-item">
+                <div class="drip-top">
+                  <span>Plan ₹${d.principal} → ₹${d.totalReturn}</span>
+                  <span style="color:${done ? "#34d399" : "#fbbf24"};">
+                    ${done ? "Completed" : `Next in ${mins}:${secs}`}
+                  </span>
+                </div>
+                <div class="progress-bg"><div class="progress-fill" style="width:${pct}%"></div></div>
+                <div style="font-size:11px; color:var(--muted); display:flex; justify-content:space-between;">
+                  <span>Credited: ${d.paidSteps}/${d.totalSteps} installments</span>
+                  <span>+₹${d.perStep} / ${db.settings.dripMinutes}m</span>
+                </div>
+              </div>
+            `;
+          }).join("");
+        }
+
+        const userTxs = db.transactions.filter(t => t.userPhone === user.phone);
+        const renderTxHTML = (list) => {
+          if (list.length === 0) return `<p style="font-size:12px; color:var(--muted);">No transactions yet.</p>`;
+          return list.map(t => `
+            <div class="tx-item">
+              <div>
+                <div style="font-weight:700;">${t.title}</div>
+                <div style="font-size:11px; color:var(--muted);">${t.time}</div>
+              </div>
+              <div style="text-align:right;">
+                <div style="font-weight:800; color:${t.sign === "+" ? "#34d399" : "#f87171"};">
+                  ${t.sign}₹${Number(t.amount).toFixed(2)}
+                </div>
+                <span class="badge b-${t.status.toLowerCase()}">${t.status === "REJECTED" ? "FAILED" : t.status}</span>
+              </div>
+            </div>
+          `).join("");
+        };
+
+        document.getElementById("homeRecentTx").innerHTML = renderTxHTML(userTxs.slice(0, 4));
+        document.getElementById("fullHistoryList").innerHTML = renderTxHTML(userTxs);
+      }
+
+      // Single Delegated Click Handler for All Buttons & Tabs
+      document.addEventListener("DOMContentLoaded", () => {
+        document.addEventListener("click", (e) => {
+          const target = e.target.closest("[data-action]");
+          if (!target) return;
+          const action = target.getAttribute("data-action");
+
+          if (action === "openAdmin") {
+            document.getElementById("adminModal").classList.remove("hidden");
+            if (!document.getElementById("adminDashboard").classList.contains("hidden")) {
+              renderAdminLists();
+            }
+          } else if (action === "closeAdmin") {
+            document.getElementById("adminModal").classList.add("hidden");
+          } else if (action === "unlockAdmin") {
+            const key = document.getElementById("inpAdminKey").value.trim();
+            if (key !== ADMIN_PASS) {
+              showToast("Wrong Admin Key!");
+              return;
+            }
+            document.getElementById("adminLoginGate").classList.add("hidden");
+            document.getElementById("adminDashboard").classList.remove("hidden");
+            loadAdminSettingsFields();
+            renderAdminLists();
+            showToast("Admin Unlocked");
+          } else if (action === "admTab") {
+            const tabName = target.getAttribute("data-admtab");
+            document.querySelectorAll('[data-action="admTab"]').forEach(b => b.classList.remove("active"));
+            target.classList.add("active");
+            ["Orders", "Users", "Settings"].forEach(t => {
+              document.getElementById("admTab" + t).classList.toggle("hidden", t !== tabName);
+            });
+            renderAdminLists();
+          } else if (action === "admApprove") {
+            handleAdminDecision(target.getAttribute("data-order-id"), "APPROVE");
+          } else if (action === "admReject") {
+            handleAdminDecision(target.getAttribute("data-order-id"), "REJECT");
+          } else if (action === "resetQr") {
+            db.settings.customQrDataUrl = "";
+            saveDB();
+            document.getElementById("admQrPreview").src = getQrImageSrc(100);
+            showToast("Switched to Auto UPI QR");
+          } else if (action === "saveSettings") {
+            db.settings.adminUpi = (document.getElementById("admUpiInput").value || "mauryaaaryan51@okicici").replace(/^[•\s]+/, "").trim();
+            db.settings.dripMinutes = Math.max(1, parseInt(document.getElementById("admDripMins").value, 10) || 5);
+            db.settings.dripInstallments = Math.max(1, parseInt(document.getElementById("admDripSteps").value, 10) || 10);
+            db.settings.tgBotToken = document.getElementById("admTgToken").value.trim();
+            db.settings.tgChatId = document.getElementById("admTgChatId").value.trim();
+            db.settings.firebaseDbUrl = document.getElementById("admFirebaseUrl").value.trim();
+            saveDB();
+            document.getElementById("admQrPreview").src = getQrImageSrc(100);
+            showToast("All Admin settings saved!");
+          } else if (action === "testTg") {
+            db.settings.tgBotToken = document.getElementById("admTgToken").value.trim();
+            db.settings.tgChatId = document.getElementById("admTgChatId").value.trim();
+            saveDB();
+            sendTelegramAlert("✅ <b>PayP2P Bot Connected!</b>\nAlerts for Register, Buy, Sell, Withdraw, Free Watch & Fail/Reject are active.");
+            showToast("Test message sent to Telegram!");
+          } else if (action === "exportBackup") {
+            const blob = new Blob([JSON.stringify(db, null, 2)], { type: "application/json" });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement("a");
+            a.href = url;
+            a.download = `payp2p-backup-${new Date().toISOString().slice(0, 10)}.json`;
+            a.click();
+            URL.revokeObjectURL(url);
+            showToast("Backup downloaded!");
+          } else if (action === "switchAuth") {
+            authMode = target.getAttribute("data-mode");
+            document.getElementById("tabRegBtn").classList.toggle("active", authMode === "REGISTER");
+            document.getElementById("tabLoginBtn").classList.toggle("active", authMode === "LOGIN");
+            document.getElementById("regFields").classList.toggle("hidden", authMode !== "REGISTER");
+            document.getElementById("btnAuthSubmit").textContent = authMode === "REGISTER" ? "Register & Claim ₹50 Free" : "Login to Wallet";
+          } else if (action === "submitAuth") {
+            const phone = document.getElementById("inpPhone").value.trim();
+            const pass = document.getElementById("inpPass").value.trim();
+            if (!/^\d{10}$/.test(phone)) {
+              showToast("Enter valid 10-digit mobile number");
+              return;
+            }
+            if (!pass) {
+              showToast("Enter password");
+              return;
+            }
+            if (authMode === "REGISTER") {
+              const name = document.getElementById("inpName").value.trim() || "User " + phone.slice(-4);
+              const upi = document.getElementById("inpRegUpi").value.trim();
+              if (db.users.some(u => u.phone === phone)) {
+                showToast("Mobile already registered! Please Login.");
+                return;
+              }
+              db.users.push({ phone, name, pass, upi, balance: 50.00, createdAt: nowStr(), updatedAt: Date.now() });
+              db.transactions.unshift({
+                id: "TX" + Date.now(),
+                userPhone: phone,
+                title: "Welcome Registration Bonus",
+                amount: 50,
+                sign: "+",
+                status: "APPROVED",
+                time: nowStr()
+              });
+              db.sessionPhone = phone;
+              saveDB();
+              sendTelegramAlert(`🆕 <b>NEW USER REGISTERED</b>\n👤 Name: ${name}\n📱 Phone: ${phone}\n🏦 UPI: ${upi || "Not set"}\n🎁 Bonus Credited: ₹50`);
+              showToast("Registered! ₹50 Free Bonus added!");
+              renderApp();
+            } else {
+              const user = db.users.find(u => u.phone === phone && u.pass === pass);
+              if (!user) {
+                showToast("Invalid mobile number or password");
+                return;
+              }
+              db.sessionPhone = user.phone;
+              saveDB(false);
+              showToast("Logged in successfully");
+              renderApp();
+            }
+          } else if (action === "demoLogin") {
+            const demoPhone = "9999999999";
+            let demoUser = db.users.find(u => u.phone === demoPhone);
+            if (!demoUser) {
+              demoUser = { phone: demoPhone, name: "Demo User", pass: "1234", upi: "demo@ybl", balance: 50.00, createdAt: nowStr(), updatedAt: Date.now() };
+              db.users.push(demoUser);
+              db.transactions.unshift({
+                id: "TX" + Date.now(),
+                userPhone: demoPhone,
+                title: "Welcome Registration Bonus",
+                amount: 50,
+                sign: "+",
+                status: "APPROVED",
+                time: nowStr()
+              });
+            }
+            db.sessionPhone = demoPhone;
+            saveDB();
+            showToast("Demo account active!");
+            renderApp();
+          } else if (action === "logout") {
+            db.sessionPhone = null;
+            saveDB(false);
+            renderApp();
+            showToast("Logged out");
+          } else if (action === "tab") {
+            activeTab = target.getAttribute("data-tab");
+            document.querySelectorAll(".nav-btn").forEach(b => b.classList.remove("active"));
+            target.classList.add("active");
+            ["Home", "Buy", "Sell", "Withdraw", "History"].forEach(t => {
+              document.getElementById("view" + t).classList.toggle("hidden", t !== activeTab);
+            });
+            renderApp();
+          } else if (action === "goHistory") {
+            document.querySelector('.nav-btn[data-tab="History"]').click();
+          } else if (action === "goBuy") {
+            document.querySelector('.nav-btn[data-tab="Buy"]').click();
+          } else if (action === "refreshRates") {
+            rateTimerSec = 15;
+            rotateDynamicRates();
+            showToast("Live rates refreshed");
+          } else if (action === "saveUpi") {
+            const user = getCurrentUser();
+            if (!user) return;
+            const upi = document.getElementById("inpSaveUpi").value.trim();
+            if (!upi || !upi.includes("@")) {
+              showToast("Enter valid UPI ID (e.g. name@ybl)");
+              return;
+            }
+            user.upi = upi;
+            user.updatedAt = Date.now();
+            saveDB();
+            renderApp();
+            showToast("UPI ID saved!");
+          } else if (action === "claimWatch") {
+            const user = getCurrentUser();
+            if (!user) return;
+            if (db.watchClaims.some(w => w.userPhone === user.phone)) {
+              showToast("You have already claimed your Free Smart Watch!");
+              return;
+            }
+            const tasksDone = getUserCompletedTasks(user.phone);
+            if (tasksDone < WATCH_TASK_GOAL) {
+              showToast(`Complete ${WATCH_TASK_GOAL - tasksDone} more tasks for Free Smart Watch`);
+              return;
+            }
+            db.watchClaims.unshift({
+              id: "WATCH" + Date.now(),
+              userPhone: user.phone,
+              userName: user.name,
+              upi: user.upi || "Not set",
+              status: "CLAIMED",
+              time: nowStr()
+            });
+            saveDB();
+            sendTelegramAlert(`⌚ <b>50 TASKS COMPLETED — FREE SMART WATCH CLAIMED!</b>\n👤 User: ${user.name} (${user.phone})\n🏦 UPI: ${user.upi || "Not set"}\n🕒 Time: ${nowStr()}`);
+            showToast("Free Smart Watch claimed!");
+            renderApp();
+          } else if (action === "openBuyPkg") {
+            const idx = parseInt(target.getAttribute("data-pkg-idx"), 10);
+            if (currentBuyPackages[idx]) openBuyModal(currentBuyPackages[idx]);
+          } else if (action === "closeBuyModal") {
+            document.getElementById("buyModal").classList.add("hidden");
+          } else if (action === "copyUpi") {
+            const upiTxt = document.getElementById("modalAdminUpi").textContent;
+            navigator.clipboard?.writeText(upiTxt).catch(() => {});
+            showToast("UPI ID copied");
+          } else if (action === "confirmBuyOrder") {
+            const user = getCurrentUser();
+            if (!user || !selectedBuyPkg) return;
+            const utr = document.getElementById("inpBuyUtr").value.trim();
+            if (utr.length < 6) {
+              showToast("Please enter valid UTR / Reference Number");
+              return;
+            }
+            const orderId = "ORD" + Date.now();
+            db.orders.unshift({
+              id: orderId,
+              userPhone: user.phone,
+              userName: user.name,
+              type: "BUY",
+              amount: selectedBuyPkg.amount,
+              returnAmt: selectedBuyPkg.total,
+              upi: user.upi || "Not set",
+              utr: utr,
+              status: "PENDING",
+              time: nowStr(),
+              updatedAt: Date.now()
+            });
+            db.transactions.unshift({
+              id: orderId,
+              userPhone: user.phone,
+              title: `Buy Package ₹${selectedBuyPkg.amount} (UTR: ${utr})`,
+              amount: selectedBuyPkg.total,
+              sign: "+",
+              status: "PENDING",
+              time: nowStr()
+            });
+            saveDB();
+            document.getElementById("buyModal").classList.add("hidden");
+            sendTelegramAlert(`🛒 <b>NEW BUY ORDER (PENDING APPROVAL)</b>\n👤 User: ${user.name} (${user.phone})\n💰 Paid: ₹${selectedBuyPkg.amount}\n📈 Return: ₹${selectedBuyPkg.total.toFixed(2)}\n🧾 UTR: <code>${utr}</code>`);
+            showToast("Buy request sent! Waiting for Admin approval.");
+            renderApp();
+          } else if (action === "cancelBuyOrder") {
+            const user = getCurrentUser();
+            if (user && selectedBuyPkg) {
+              db.transactions.unshift({
+                id: "FAIL" + Date.now(),
+                userPhone: user.phone,
+                title: `Payment Failed / Cancelled (₹${selectedBuyPkg.amount})`,
+                amount: selectedBuyPkg.amount,
+                sign: "-",
+                status: "REJECTED",
+                time: nowStr()
+              });
+              saveDB();
+              sendTelegramAlert(`❌ <b>PAYMENT FAILED / CANCELLED BY USER</b>\n👤 User: ${user.name} (${user.phone})\n💰 Package: ₹${selectedBuyPkg.amount}\n🕒 Time: ${nowStr()}`);
+              renderApp();
+            }
+            document.getElementById("buyModal").classList.add("hidden");
+            showToast("Payment cancelled & reported.");
+          } else if (action === "selectSellTier") {
+            currentSellRate = parseInt(target.getAttribute("data-sell-val"), 10);
+            renderSellTiers();
+          } else if (action === "submitSell") {
+            const user = getCurrentUser();
+            if (!user) return;
+            if (!hasUserBoughtOrEligible(user)) {
+              showToast("Pehle Buy package lein! Bina Buy/balance ke Sell allowed nahi hai.");
+              return;
+            }
+            const upi = document.getElementById("inpSellUpi").value.trim() || user.upi;
+            if (!upi || !upi.includes("@")) {
+              showToast("Please enter a valid UPI ID first");
+              return;
+            }
+            user.upi = upi;
+            user.updatedAt = Date.now();
+            const orderId = "SELL" + Date.now();
+            db.orders.unshift({
+              id: orderId,
+              userPhone: user.phone,
+              userName: user.name,
+              type: "SELL",
+              amount: currentSellRate,
+              returnAmt: currentSellRate,
+              upi: upi,
+              utr: "SELL-LOCK",
+              status: "PENDING",
+              time: nowStr(),
+              updatedAt: Date.now()
+            });
+            db.transactions.unshift({
+              id: orderId,
+              userPhone: user.phone,
+              title: `Sell Order Locked (UPI: ${upi})`,
+              amount: currentSellRate,
+              sign: "+",
+              status: "PENDING",
+              time: nowStr()
+            });
+            saveDB();
+            sendTelegramAlert(`💸 <b>NEW SELL ORDER</b>\n👤 User: ${user.name} (${user.phone})\n💰 Locked Payout: ₹${currentSellRate}\n🏦 UPI: ${upi}`);
+            showToast(`Sell order for ₹${currentSellRate} submitted!`);
+            renderApp();
+          } else if (action === "submitWithdraw") {
+            const user = getCurrentUser();
+            if (!user) return;
+            const amt = parseFloat(document.getElementById("inpWdAmount").value);
+            const upi = document.getElementById("inpWdUpi").value.trim() || user.upi;
+
+            if (isNaN(amt) || amt < 200) {
+              showToast("Minimum withdrawal amount is ₹200");
+              return;
+            }
+            if (amt > user.balance) {
+              showToast("Insufficient wallet balance");
+              return;
+            }
+            if (!upi || !upi.includes("@")) {
+              showToast("Enter valid UPI ID for payout");
+              return;
+            }
+
+            user.balance = +(user.balance - amt).toFixed(2);
+            user.upi = upi;
+            user.updatedAt = Date.now();
+            const orderId = "WD" + Date.now();
+            db.orders.unshift({
+              id: orderId,
+              userPhone: user.phone,
+              userName: user.name,
+              type: "WITHDRAW",
+              amount: amt,
+              returnAmt: amt,
+              upi: upi,
+              utr: "PAYOUT",
+              status: "PENDING",
+              time: nowStr(),
+              updatedAt: Date.now()
+            });
+            db.transactions.unshift({
+              id: orderId,
+              userPhone: user.phone,
+              title: `Withdrawal Request (${upi})`,
+              amount: amt,
+              sign: "-",
+              status: "PENDING",
+              time: nowStr()
+            });
+            saveDB();
+            document.getElementById("inpWdAmount").value = "";
+            sendTelegramAlert(`🏦 <b>NEW WITHDRAWAL REQUEST</b>\n👤 User: ${user.name} (${user.phone})\n💰 Amount: ₹${amt}\n🏦 Send To UPI: <code>${upi}</code>`);
+            showToast("Withdrawal request submitted!");
+            renderApp();
+          }
+        });
+
+        // QR File Upload & JSON Restore Listeners
+        document.getElementById("admQrFileInput").addEventListener("change", (e) => {
+          const file = e.target.files?.[0];
+          if (!file) return;
+          const reader = new FileReader();
+          reader.onload = function (ev) {
+            const img = new Image();
+            img.onload = function () {
+              const canvas = document.createElement("canvas");
+              const maxDim = 320;
+              const scale = Math.min(1, maxDim / Math.max(img.width, img.height));
+              canvas.width = img.width * scale;
+              canvas.height = img.height * scale;
+              canvas.getContext("2d").drawImage(img, 0, 0, canvas.width, canvas.height);
+              const compressed = canvas.toDataURL("image/jpeg", 0.82);
+              db.settings.customQrDataUrl = compressed;
+              saveDB();
+              document.getElementById("admQrPreview").src = compressed;
+              showToast("QR Code image uploaded & saved!");
+            };
+            img.src = ev.target.result;
+          };
+          reader.readAsDataURL(file);
+        });
+
+        document.getElementById("inpImportBackup").addEventListener("change", (e) => {
+          const file = e.target.files?.[0];
+          if (!file) return;
+          const reader = new FileReader();
+          reader.onload = (ev) => {
+            try {
+              const parsed = JSON.parse(ev.target.result);
+              db = mergeStatesPreservingRecords(db, parsed);
+              saveDB();
+              loadAdminSettingsFields();
+              renderAdminLists();
+              renderApp();
+              showToast("Backup restored & merged!");
+            } catch (err) {
+              showToast("Invalid backup JSON file");
+            }
+          };
+          reader.readAsText(file);
+        });
+
+        // Boot & Heartbeat
+        rotateDynamicRates();
+        processAutoDrips();
+        renderApp();
+        restoreFromIDBAndCloud();
+
+        let cloudSyncTick = 0;
+        setInterval(() => {
+          processAutoDrips();
+
+          rateTimerSec -= 1;
+          if (rateTimerSec <= 0) {
+            rateTimerSec = 15;
+            rotateDynamicRates();
+          }
+          const rc = document.getElementById("rateCountdown");
+          const sc = document.getElementById("sellRateCountdown");
+          if (rc) rc.textContent = rateTimerSec + "s";
+          if (sc) sc.textContent = rateTimerSec + "s";
+
+          if (getCurrentUser() && activeTab === "Home") {
+            renderApp();
+          }
+
+          cloudSyncTick++;
+          if (cloudSyncTick >= 10) {
+            cloudSyncTick = 0;
+            pullFromFirebaseCloud();
+          }
+        }, 1000);
+      });
+    })();
+  </script>
+</body>
+</html>
